@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -2888,7 +2887,7 @@ function renderVictory(){
       '<div class="hero-art" aria-hidden="true">'+THERMO_SVG+'</div></section>' +
     '<section style="text-align:center;padding:10px 0 30px">' +
       '<div id="setup-preview">'+avatarSVG(1, pickedColor, 180, "Your avatar")+'</div>' +
-      '<p id="setup-stage" style="font-weight:700;margin:6px 0 14px">'+PALETTES[pickedColor].label+' Frost Blob</p>' +
+      '<p id="setup-stage" style="font-weight:700;margin:6px 0 14px">'+PALETTES[pickedColor].label+' Blob</p>' +
       '<div id="setup-swatches" style="margin-bottom:18px">'+swatchRow(pickedColor)+'</div>' +
       '<div><input id="setup-name" maxlength="24" autocomplete="off" placeholder="Your name" ' +
         'style="font:inherit;font-size:20px;text-align:center;padding:12px 18px;border-radius:999px;' +
@@ -2906,7 +2905,7 @@ function renderVictory(){
       b.addEventListener("click", function(){
         pickedColor = b.getAttribute("data-pick");
         document.getElementById("setup-preview").innerHTML = avatarSVG(1, pickedColor, 180, "Your avatar");
-        document.getElementById("setup-stage").textContent = PALETTES[pickedColor].label + " Frost Blob";
+        document.getElementById("setup-stage").textContent = PALETTES[pickedColor].label + " Blob";
         document.getElementById("setup-swatches").innerHTML = swatchRow(pickedColor);
         bindSwatches();
       });
