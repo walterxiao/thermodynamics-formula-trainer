@@ -1,0 +1,1881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Thermodynamics Formula Trainer</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9f2fa;
+    --bg-2:#dcebf7;
+    --card:#ffffff;
+    --ink:#16324f;
+    --muted:#526a80;
+    --line:#c9dcea;
+    --navy:#16324f;
+    --navy-ink:#ffffff;
+    --orange:#e06426;
+    --orange-dark:#b84a14;
+    --blue:#1479c9;
+    --good:#177245;
+    --good-bg:#e2f4e8;
+    --bad:#b3261e;
+    --bad-bg:#fbe7e4;
+    --hint-bg:#fff3d6;
+    --hint-line:#e8c96a;
+    --shadow:0 2px 6px rgba(22,50,79,.08), 0 10px 28px rgba(22,50,79,.07);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1d2e;
+      --bg-2:#122639;
+      --card:#182e44;
+      --ink:#e8f1f9;
+      --muted:#a9bfd2;
+      --line:#2b465f;
+      --navy:#0a1725;
+      --navy-ink:#eef6fd;
+      --orange:#f07f3c;
+      --orange-dark:#f59a5f;
+      --blue:#5cabeb;
+      --good:#5fce8f;
+      --good-bg:#153826;
+      --bad:#ff9d94;
+      --bad-bg:#40201d;
+      --hint-bg:#3a3013;
+      --hint-line:#7a6524;
+      --shadow:0 2px 6px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.22);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 44px}
+  .wrap.narrow{max-width:780px}
+
+  /* ---------- home hero ---------- */
+  .hero{display:flex;align-items:center;gap:26px;padding:10px 2px 22px}
+  .hero h1{font-size:clamp(28px,4.6vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .hero h1 .warm{color:var(--orange-dark)}
+  .hero p{margin:0;color:var(--muted);font-size:18px;max-width:34em}
+  .hero-art{flex:0 0 auto;margin-left:auto}
+  .hero-art svg{display:block}
+
+  .habits{
+    display:flex;flex-wrap:wrap;gap:8px 10px;margin:2px 0 26px;
+  }
+  .habits span{
+    background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+    padding:7px 15px;font-weight:700;font-size:15px;
+  }
+  .habits b{color:var(--orange-dark);margin-right:6px}
+
+  .controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin:0 0 18px}
+  .controls-row h2{font-size:22px;margin:0}
+  .length{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .length .label{font-weight:700;color:var(--muted);font-size:15px}
+  .segmented{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+  .segmented button{
+    border:0;background:transparent;border-radius:999px;min-width:52px;padding:6px 14px;
+    font-weight:800;font-size:17px;color:var(--muted);
+  }
+  .segmented button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+  @media (prefers-color-scheme: dark){
+    .segmented button[aria-pressed="true"]{background:var(--orange);color:#1a1005}
+  }
+
+  .mixed{
+    width:100%;text-align:left;border:0;border-radius:var(--radius);
+    background:var(--navy);color:var(--navy-ink);padding:24px 26px;margin:0 0 20px;
+    display:flex;align-items:center;gap:22px;box-shadow:var(--shadow);
+  }
+  .mixed:hover{background:#1d4066}
+  @media (prefers-color-scheme: dark){ .mixed:hover{background:#102539} }
+  .mixed > span:first-child{flex:1 1 0;min-width:0}
+  .mixed .big{font-size:26px;font-weight:800;line-height:1.15}
+  .mixed .sub{opacity:.82;margin-top:4px;font-size:16px}
+  .mixed .stats{margin-left:auto;text-align:right;font-size:15px;opacity:.9;flex:0 0 auto}
+  .mixed .go{
+    flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--orange);
+    display:grid;place-items:center;color:#fff;
+  }
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cat{
+    text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  .cat:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .cat .top{display:flex;align-items:center;gap:10px}
+  .cat .num{
+    width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;flex:0 0 auto;
+    display:grid;place-items:center;font-weight:800;font-size:15px;
+  }
+  .cat .tag{
+    font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--orange-dark);background:var(--hint-bg);border:1.5px solid var(--hint-line);
+    border-radius:999px;padding:3px 10px;
+  }
+  .cat h3{margin:2px 0 0;font-size:20px;line-height:1.2}
+  .cat .desc{color:var(--muted);font-size:15px;line-height:1.4;flex:1}
+  .formula-badge{
+    align-self:flex-start;font-weight:800;font-size:16.5px;border-radius:10px;padding:6px 12px;
+    color:var(--accent);
+    background:color-mix(in srgb, var(--accent) 11%, transparent);
+    font-variant-numeric:tabular-nums;
+  }
+  @media (prefers-color-scheme: dark){
+    .formula-badge{color:color-mix(in srgb, var(--accent) 45%, white);background:color-mix(in srgb, var(--accent) 22%, transparent)}
+  }
+  .cat .record{font-size:14.5px;color:var(--muted);font-weight:600;border-top:1.5px solid var(--line);padding-top:10px;margin-top:4px}
+  .cat .record b{color:var(--ink)}
+  .cat .record .none{font-weight:600}
+
+  .home-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+  .home-foot p{margin:0;color:var(--muted);font-size:15px;flex:1;min-width:220px}
+  .ghost{
+    background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 18px;
+    font-weight:700;font-size:15px;color:var(--muted);
+  }
+  .ghost:hover{color:var(--ink);border-color:var(--muted)}
+  .ghost.danger{color:var(--bad);border-color:var(--bad)}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .quiz-top .where{font-weight:800;font-size:18px}
+  .quiz-top .count{color:var(--muted);font-weight:700}
+  .scoreboard{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .pill{
+    background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+    padding:6px 15px;font-weight:800;font-size:15.5px;font-variant-numeric:tabular-nums;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .pill .k{color:var(--muted);font-weight:700}
+  .pill.streak-on{border-color:var(--orange);color:var(--orange-dark)}
+  .thermo{height:14px;border-radius:999px;background:var(--bg-2);border:1.5px solid var(--line);overflow:hidden;margin-bottom:22px}
+  .thermo i{display:block;height:100%;background:var(--orange);border-radius:999px;transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){
+    .thermo i,.cat{transition:none}
+    .cat:hover{transform:none}
+  }
+
+  .qcard{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:28px 28px 24px}
+  .qcat{font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .qtext{font-size:clamp(20px,3.4vw,24px);line-height:1.45;font-weight:600;margin:0}
+  .qtext strong{font-weight:800;white-space:nowrap}
+  .hint-row{margin-top:18px}
+  .hint-btn{
+    background:var(--hint-bg);border:1.5px solid var(--hint-line);border-radius:999px;
+    padding:8px 18px;font-weight:800;font-size:15.5px;
+  }
+  .hint-box{
+    margin-top:12px;background:var(--hint-bg);border:1.5px solid var(--hint-line);
+    border-radius:14px;padding:14px 18px;font-size:19px;font-weight:800;text-align:center;
+  }
+
+  .options{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+  .opt{
+    display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:15px 18px;font-size:20px;font-weight:700;min-height:64px;
+    font-variant-numeric:tabular-nums;
+  }
+  .opt:hover:not(:disabled){border-color:var(--blue)}
+  .opt .letter{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--bg-2);border:1.5px solid var(--line);font-weight:800;font-size:17px;
+  }
+  .opt .mark{margin-left:auto;font-weight:800;font-size:22px;flex:0 0 auto}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.correct .mark{color:var(--good)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.wrong .mark{color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .opt:disabled{cursor:default}
+
+  .feedback{margin-top:22px;border-radius:18px;padding:20px 22px;border:1.5px solid}
+  .feedback.good{background:var(--good-bg);border-color:var(--good)}
+  .feedback.bad{background:var(--bad-bg);border-color:var(--bad)}
+  .feedback h3{margin:0 0 6px;font-size:21px}
+  .feedback.good h3{color:var(--good)}
+  .feedback.bad h3{color:var(--bad)}
+  .feedback .trap{margin:0 0 12px;font-weight:700}
+  .feedback ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:5px;font-size:17.5px;font-variant-numeric:tabular-nums}
+  .feedback li::marker{color:var(--muted);font-weight:800}
+
+  .next-row{display:flex;justify-content:flex-end;margin-top:20px}
+  .primary{
+    background:var(--orange);color:#fff;border:0;border-radius:999px;
+    padding:13px 32px;font-size:18px;font-weight:800;min-height:54px;
+  }
+  .primary:hover{background:var(--orange-dark)}
+  @media (prefers-color-scheme: dark){ .primary{color:#1a1005} .primary:hover{background:#f59a5f} }
+  .secondary{
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:12px 28px;font-size:17px;font-weight:800;min-height:54px;
+  }
+  .secondary:hover{border-color:var(--blue)}
+
+  /* ---------- results ---------- */
+  .result-card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:32px 28px;text-align:center}
+  .result-card .mode{color:var(--muted);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:14px}
+  .big-score{font-size:clamp(52px,10vw,76px);font-weight:800;line-height:1.05;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+  .big-score .of{color:var(--muted);font-size:.55em;font-weight:700}
+  .verdict{font-size:20px;font-weight:700;margin:6px 0 4px}
+  .result-meta{color:var(--muted);font-weight:600}
+  .new-best{
+    display:inline-block;margin-top:14px;background:var(--hint-bg);border:1.5px solid var(--hint-line);
+    border-radius:999px;padding:7px 18px;font-weight:800;
+  }
+  .breakdown{margin:26px 0 4px;text-align:left;display:flex;flex-direction:column;gap:12px}
+  .brow{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline}
+  .brow .name{font-weight:700}
+  .brow .frac{font-weight:800;font-variant-numeric:tabular-nums}
+  .brow .bar{grid-column:1 / -1;height:10px;border-radius:999px;background:var(--bg-2);overflow:hidden}
+  .brow .bar i{display:block;height:100%;border-radius:999px;background:var(--accent,var(--blue))}
+  .result-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+
+  .misses{margin-top:30px}
+  .misses h2{font-size:21px;margin:0 0 6px}
+  .misses .sub{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+  .miss{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+  .miss .q{font-weight:600;font-size:17.5px;margin:0 0 8px}
+  .miss .a{margin:0;font-size:16px}
+  .miss .a .right{color:var(--good);font-weight:800}
+  .miss .a .yours{color:var(--bad);font-weight:700}
+  .miss .steps{margin:10px 0 0;padding-left:22px;color:var(--muted);font-size:15.5px;display:flex;flex-direction:column;gap:3px}
+
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:620px){
+    .wrap{padding:16px 14px 36px}
+    .grid{grid-template-columns:1fr}
+    .hero{gap:16px;padding-bottom:16px}
+    .hero-art svg{width:64px;height:auto}
+    .hero p{font-size:16.5px}
+    .length{margin-left:0}
+    .mixed{padding:20px;gap:16px;flex-wrap:wrap}
+    .mixed .stats{margin-left:0;text-align:left;order:3;width:100%}
+    .mixed .go{margin-left:auto}
+    .qcard{padding:22px 18px 20px}
+    .opt{font-size:19px;padding:13px 15px;gap:13px}
+    .next-row .primary{width:100%}
+    .result-actions .primary,.result-actions .secondary{flex:1;min-width:150px}
+    .scoreboard{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   Thermodynamics Formula Trainer
+   Randomized multiple-choice drills. Every round generates fresh
+   numbers, and the wrong choices are built from the classic mistakes:
+   dropped factors, g/kg unit mismatches, flipped inverses, and
+   Celsius used where Kelvin belongs.
+   Self-contained: no external fonts, images, or network calls.
+   Best scores live in localStorage on this device.
+   ===================================================================== */
+
+/* ---------------- helpers ---------------- */
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function fmt(n, d){
+  if(d===undefined) d=2;
+  var r = Number(Number(n).toFixed(d));
+  if(Object.is(r,-0)) r=0;
+  return r.toLocaleString("en-US",{minimumFractionDigits:0, maximumFractionDigits:d}).replace("-","−");
+}
+function val(n, unit, d){
+  return fmt(n,d) + (unit ? (unit==="%" ? "" : " ") + unit : "");
+}
+function dis(n, unit, trap, d){ return {t: val(n,unit,d), trap: trap}; }
+function disT(text, trap){ return {t: text, trap: trap}; }
+
+/* Build a question: keep the first 3 distractors that are distinct
+   from the correct answer and from each other. Generators list
+   extra candidates so a duplicate never leaves us short. */
+function makeQ(cat, prompt, formula, correct, distractors, solution){
+  var seen = {}; seen[correct] = true;
+  var opts = [{t: correct, correct: true, trap: ""}];
+  for(var i=0;i<distractors.length && opts.length<4;i++){
+    var d = distractors[i];
+    if(!d || seen[d.t]) continue;
+    seen[d.t] = true;
+    opts.push({t: d.t, correct: false, trap: d.trap || ""});
+  }
+  if(opts.length < 4) throw new Error("not enough distinct options");
+  return {cat: cat, prompt: prompt, formula: formula, options: shuffle(opts), solution: solution};
+}
+
+/* ---------------- categories ---------------- */
+var CATS = [
+  {id:"conversions", n:1, name:"Temperature conversions", badge:"K = °C + 273.15",
+   desc:"Kelvin, Celsius, Fahrenheit, Rankine — plus calories and Btu.", color:"#1479c9"},
+  {id:"mcT", n:2, name:"Heat & temperature", badge:"Q = mcΔT",
+   desc:"The master formula. Grams with J/g, kilograms with J/kg.", color:"#c2521b"},
+  {id:"rearrange", n:3, name:"Rearranging & inverses", badge:"ΔT = Q ÷ (mc)",
+   desc:"Solve for ΔT, mass, or c. Smaller c warms more.", color:"#6d43b5"},
+  {id:"phase", n:4, name:"Phase changes", badge:"Q = mL",
+   desc:"Melting and boiling. No ΔT while the phase changes.", color:"#087568"},
+  {id:"gas", n:5, name:"Gas laws", badge:"PV = nRT",
+   desc:"Both R values, Boyle, Charles, Gay-Lussac. Kelvin only.", color:"#2d7d32"},
+  {id:"calorimetry", n:6, name:"Calorimetry", badge:"heat lost = heat gained",
+   desc:"Mixing waters, and do not forget the calorimeter itself.", color:"#b01652"},
+  {id:"firstlaw", n:7, name:"First law", badge:"ΔU = Q − W",
+   desc:"Heat, work, and internal energy — watch the signs.", color:"#4656a8"},
+  {id:"engines", n:8, name:"Engines & Carnot", badge:"η = 1 − T<sub>cold</sub>/T<sub>hot</sub>",
+   desc:"Efficiency and the Carnot limit, in Kelvin.", color:"#9a5b00"},
+  {id:"states", n:9, name:"Radiation corner", badge:"P = σAT⁴", tag:"States & Nationals only",
+   desc:"Stefan–Boltzmann and Wien. Skip until States season.", color:"#455a64"}
+];
+function catById(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; }
+
+var MAT = [
+  {name:"water",    cg:4.18, cgT:"4.18", ck:4200},
+  {name:"aluminum", cg:0.90, cgT:"0.90", ck:900},
+  {name:"iron",     cg:0.45, cgT:"0.45", ck:450}
+];
+
+/* =====================================================================
+   Question generators — one array of question types per category.
+   Rounds draw types from a shuffled bag, so a round mixes types
+   instead of repeating one.
+   ===================================================================== */
+var GEN = {};
+
+/* ---------- 1 · Temperature conversions ---------- */
+GEN.conversions = [
+  function(){ /* °C → K */
+    var C = pick([-40,-20,-10,0,10,20,25,30,37,50,80,100]);
+    return makeQ("conversions",
+      "A thermometer reads <strong>"+fmt(C,0)+" °C</strong>. What is that in kelvin?",
+      "K = °C + 273.15",
+      val(C+273.15,"K"),
+      [ dis(C-273.15,"K","That subtracts 273.15. Kelvin is always the bigger number — add."),
+        dis(C*9/5+32,"K","That is the Fahrenheit conversion, not kelvin."),
+        dis(C+32,"K","32 belongs to Fahrenheit. For kelvin, add 273.15."),
+        dis((C+273.15)*9/5,"K","That goes one step too far — that is Rankine.") ],
+      [ "Formula first: K = °C + 273.15",
+        "K = "+fmt(C,0)+" + 273.15",
+        "K = <strong>"+val(C+273.15,"K")+"</strong>" ]);
+  },
+  function(){ /* K → °C */
+    var C = pick([-40,-20,0,10,20,25,30,50,100,150]), K = C+273.15;
+    return makeQ("conversions",
+      "A gas is at <strong>"+fmt(K)+" K</strong>. What is that in degrees Celsius?",
+      "°C = K − 273.15",
+      val(C,"°C",0),
+      [ dis(K+273.15,"°C","That adds 273.15 again. Going back to Celsius, subtract."),
+        dis(K-32,"°C","32 is a Fahrenheit number. Kelvin and Celsius differ by 273.15."),
+        dis(C*9/5+32,"°C","That is the Fahrenheit value, not Celsius."),
+        dis(K*5/9,"°C","No multiplying needed — kelvin and Celsius degrees are the same size.") ],
+      [ "Formula first: °C = K − 273.15",
+        "°C = "+fmt(K)+" − 273.15",
+        "°C = <strong>"+val(C,"°C",0)+"</strong>" ]);
+  },
+  function(){ /* °C → °F */
+    var C = pick([-40,-20,-10,0,10,20,25,30,40,50,80,100]);
+    return makeQ("conversions",
+      "Convert <strong>"+fmt(C,0)+" °C</strong> to degrees Fahrenheit.",
+      "°F = °C × 9/5 + 32",
+      val(C*9/5+32,"°F",0),
+      [ dis(C*9/5,"°F","You multiplied but forgot the + 32 at the end.",1),
+        dis(C+32,"°F","You added 32 but forgot to multiply by 9/5 first.",0),
+        dis(C*5/9+32,"°F","The fraction is flipped — Celsius to Fahrenheit uses 9/5.",1),
+        dis(C+273.15,"°F","That is kelvin, not Fahrenheit."),
+        dis(C*9/5-32,"°F","Close — but it is + 32, not − 32.",1) ],
+      [ "Formula first: °F = °C × 9/5 + 32",
+        "°F = "+fmt(C,0)+" × 9/5 + 32 = "+fmt(C*9/5,1)+" + 32",
+        "°F = <strong>"+val(C*9/5+32,"°F",0)+"</strong>" ]);
+  },
+  function(){ /* °F → °C */
+    var C = pick([-40,-20,10,20,25,30,40,50,100]), F = C*9/5+32;
+    return makeQ("conversions",
+      "An oven thermometer reads <strong>"+fmt(F,0)+" °F</strong>. What is that in degrees Celsius?",
+      "°C = (°F − 32) × 5/9",
+      val(C,"°C",0),
+      [ dis((F-32)*9/5,"°C","The fraction is flipped — Fahrenheit to Celsius uses 5/9.",1),
+        dis(F-32,"°C","You subtracted 32 but forgot to multiply by 5/9.",0),
+        dis(F*5/9,"°C","Subtract the 32 first, then multiply by 5/9.",1),
+        dis((F+32)*5/9,"°C","It is − 32, not + 32.",1) ],
+      [ "Formula first: °C = (°F − 32) × 5/9",
+        "°C = ("+fmt(F,0)+" − 32) × 5/9 = "+fmt(F-32,0)+" × 5/9",
+        "°C = <strong>"+val(C,"°C",0)+"</strong>" ]);
+  },
+  function(){ /* K → °R */
+    var K = pick([100,200,250,300,350,400,500]);
+    return makeQ("conversions",
+      "Convert <strong>"+K+" K</strong> to the Rankine scale (°R).",
+      "°R = K × 9/5",
+      val(K*9/5,"°R",0),
+      [ dis(K*5/9,"°R","The fraction is flipped — Rankine degrees are smaller, so the number grows.",1),
+        dis(K*9/5+32,"°R","No + 32 here. Both scales start at absolute zero.",0),
+        dis(K+273.15,"°R","273.15 is for Celsius. Rankine is just kelvin × 9/5."),
+        dis(K-273.15,"°R","That is Celsius, not Rankine.") ],
+      [ "Formula first: °R = K × 9/5",
+        "°R = "+K+" × 9/5",
+        "°R = <strong>"+val(K*9/5,"°R",0)+"</strong> — both scales start at absolute zero, so no +32." ]);
+  },
+  function(){ /* °R → K */
+    var K = pick([100,200,250,300,400,500]), R = K*9/5;
+    return makeQ("conversions",
+      "A temperature is <strong>"+fmt(R,0)+" °R</strong> (Rankine). What is it in kelvin?",
+      "K = °R × 5/9",
+      val(K,"K",0),
+      [ dis(R*9/5,"K","The fraction is flipped — going back to kelvin uses 5/9.",0),
+        dis(R-273.15,"K","273.15 is for Celsius, not Rankine."),
+        dis(R-32,"K","No 32 here — both scales start at absolute zero.",0),
+        dis(R+273.15,"K","Rankine to kelvin is a multiplication, not an addition.") ],
+      [ "Formula first: °R = K × 9/5, so K = °R × 5/9",
+        "K = "+fmt(R,0)+" × 5/9",
+        "K = <strong>"+val(K,"K",0)+"</strong>" ]);
+  },
+  function(){ /* cal ↔ J */
+    var cal = pick([10,20,25,50,100,200,500]), J = cal*4.184;
+    if(Math.random()<0.5){
+      return makeQ("conversions",
+        "A snack label says <strong>"+cal+" cal</strong> of heat energy. How many joules is that? (1 cal = 4.184 J)",
+        "1 cal = 4.184 J",
+        val(J,"J",1),
+        [ dis(cal/4.184,"J","That divides. Each calorie is worth about 4 joules, so multiply.",1),
+          dis(cal*41.84,"J","Decimal slip — it is 4.184, not 41.84.",1),
+          dis(cal,"J","Calories and joules are not the same size. Multiply by 4.184.",0),
+          dis(cal*1055,"J","1,055 is the Btu number, not the calorie number.",0) ],
+        [ "Formula first: 1 cal = 4.184 J",
+          "J = "+cal+" × 4.184",
+          "J = <strong>"+val(J,"J",1)+"</strong>" ]);
+    }
+    return makeQ("conversions",
+      "<strong>"+fmt(J,1)+" J</strong> of heat is how many calories? (1 cal = 4.184 J)",
+      "1 cal = 4.184 J",
+      val(cal,"cal",0),
+      [ dis(J*4.184,"cal","That multiplies again. Going joules → calories, divide.",1),
+        dis(J/41.84,"cal","Decimal slip — divide by 4.184, not 41.84.",1),
+        dis(J,"cal","Joules and calories are not the same size. Divide by 4.184.",1) ],
+      [ "Formula first: 1 cal = 4.184 J, so cal = J ÷ 4.184",
+        "cal = "+fmt(J,1)+" ÷ 4.184",
+        "cal = <strong>"+val(cal,"cal",0)+"</strong>" ]);
+  },
+  function(){ /* Btu ↔ J */
+    var b = pick([2,4,5,10,20,50]), J = b*1055;
+    if(Math.random()<0.5){
+      return makeQ("conversions",
+        "A heater delivers <strong>"+b+" Btu</strong>. About how many joules is that? (1 Btu ≈ 1,055 J)",
+        "1 Btu ≈ 1,055 J",
+        val(J,"J",0),
+        [ dis(b*4.184,"J","4.184 is the calorie number. A Btu is about 1,055 J.",1),
+          dis(b*105.5,"J","Decimal slip — 1,055, not 105.5.",0),
+          dis(b*10550,"J","Decimal slip — 1,055, not 10,550.",0) ],
+        [ "Formula first: 1 Btu ≈ 1,055 J",
+          "J ≈ "+b+" × 1,055",
+          "J ≈ <strong>"+val(J,"J",0)+"</strong>" ]);
+    }
+    return makeQ("conversions",
+      "About <strong>"+fmt(J,0)+" J</strong> of heat is how many Btu? (1 Btu ≈ 1,055 J)",
+      "1 Btu ≈ 1,055 J",
+      val(b,"Btu",0),
+      [ dis(J/4.184,"Btu","4.184 is the calorie number. Divide by 1,055 for Btu.",0),
+        dis(b*10,"Btu","Decimal slip — check the size: each Btu is about a thousand joules.",0),
+        dis(J/10550,"Btu","Decimal slip — divide by 1,055, not 10,550.",2) ],
+      [ "Formula first: 1 Btu ≈ 1,055 J, so Btu = J ÷ 1,055",
+        "Btu = "+fmt(J,0)+" ÷ 1,055",
+        "Btu = <strong>"+val(b,"Btu",0)+"</strong>" ]);
+  },
+  function(){ /* absolute zero / same-size degrees */
+    var kind = pick(["zero","step"]);
+    if(kind==="zero"){
+      return makeQ("conversions",
+        "Absolute zero is <strong>0 K</strong>. What is that in degrees Celsius?",
+        "°C = K − 273.15",
+        "−273.15 °C",
+        [ disT("0 °C","0 °C is freezing water. Absolute zero is far colder."),
+          disT("−32 °C","32 is a Fahrenheit number. Subtract 273.15."),
+          disT("273.15 °C","Wrong direction — absolute zero is below 0 °C, not above.") ],
+        [ "Formula first: °C = K − 273.15",
+          "°C = 0 − 273.15",
+          "°C = <strong>−273.15 °C</strong> — nothing can be colder." ]);
+    }
+    var d = pick([5,10,20,25,50]);
+    return makeQ("conversions",
+      "A sample warms up by <strong>"+d+" °C</strong>. By how many kelvin did it warm up?",
+      "Kelvin and Celsius degrees are the same size",
+      val(d,"K",0),
+      [ dis(d+273.15,"K","Add 273.15 to a temperature, not to a change. The degrees are the same size."),
+        dis(d*9/5,"K","9/5 is for Fahrenheit. Kelvin and Celsius steps match.",0),
+        dis(d*5/9,"K","No fraction needed — a 1 °C step is a 1 K step.",1) ],
+      [ "Kelvin and Celsius degrees are exactly the same size.",
+        "Only the starting point differs (273.15).",
+        "A change of "+d+" °C is a change of <strong>"+val(d,"K",0)+"</strong>." ]);
+  }
+];
+
+/* ---------- 2 · Q = mcΔT ---------- */
+GEN.mcT = [
+  function(){ /* grams */
+    var m = pick(MAT), mass = pick([50,100,200,250,400,500]), dT = pick([10,20,25,40,50]);
+    var Q = mass*m.cg*dT;
+    return makeQ("mcT",
+      "How much heat warms <strong>"+mass+" g</strong> of "+m.name+" by <strong>"+dT+" °C</strong>? (c = "+m.cgT+" J/g·°C)",
+      "Q = mcΔT",
+      val(Q,"J"),
+      shuffle([
+        dis(mass*m.cg,"J","Dropped factor — that is mc with no ΔT. Count all three factors."),
+        dis(mass*dT,"J","Dropped factor — that is mΔT with no c."),
+        dis(m.cg*dT,"J","Dropped factor — that is cΔT with no mass."),
+        dis(mass*m.ck*dT,"J","Unit mismatch — that uses the per-kilogram c with grams.")
+      ]),
+      [ "Formula first: Q = mcΔT",
+        "Units match: grams with J/g·°C ✓",
+        "Q = "+mass+" × "+m.cgT+" × "+dT,
+        "Q = <strong>"+val(Q,"J")+"</strong>" ]);
+  },
+  function(){ /* kilograms */
+    var m = pick(MAT), mass = pick([0.5,1,1.5,2,3,4,5]), dT = pick([5,10,20,25,40]);
+    var Q = mass*m.ck*dT;
+    return makeQ("mcT",
+      "How much heat warms <strong>"+fmt(mass,1)+" kg</strong> of "+m.name+" by <strong>"+dT+" °C</strong>? (c = "+fmt(m.ck,0)+" J/kg·°C)",
+      "Q = mcΔT",
+      val(Q,"J",0),
+      shuffle([
+        dis(mass*m.cg*dT,"J","Unit mismatch — that uses the per-gram c ("+m.cgT+") with kilograms.",1),
+        dis(mass*m.ck,"J","Dropped factor — that is mc with no ΔT.",0),
+        dis(mass*dT,"J","Dropped factor — that is mΔT with no c.",0),
+        dis(m.ck*dT,"J","Dropped factor — that is cΔT with no mass.",0)
+      ]),
+      [ "Formula first: Q = mcΔT",
+        "Units match: kilograms with J/kg·°C ✓",
+        "Q = "+fmt(mass,1)+" × "+fmt(m.ck,0)+" × "+dT,
+        "Q = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* start and end temperatures */
+    var m = pick(MAT), mass = pick([100,200,250,500]), start = pick([5,10,15,20,25]), dT = pick([10,20,25,30,40]);
+    var end = start+dT, Q = mass*m.cg*dT;
+    return makeQ("mcT",
+      "<strong>"+mass+" g</strong> of "+m.name+" warms from <strong>"+start+" °C</strong> to <strong>"+end+" °C</strong>. How much heat did it absorb? (c = "+m.cgT+" J/g·°C)",
+      "Q = mcΔT,  ΔT = end − start",
+      val(Q,"J"),
+      [ dis(mass*m.cg*end,"J","That uses the ending temperature. ΔT is the change: "+end+" − "+start+" = "+dT+" °C."),
+        dis(mass*m.cg*start,"J","That uses the starting temperature. ΔT is the change: "+end+" − "+start+" = "+dT+" °C."),
+        dis(mass*m.cg,"J","Dropped factor — mc with no ΔT."),
+        dis(mass*dT,"J","Dropped factor — mΔT with no c.") ],
+      [ "Formula first: Q = mcΔT",
+        "ΔT = "+end+" − "+start+" = "+dT+" °C (the change, not a temperature)",
+        "Q = "+mass+" × "+m.cgT+" × "+dT,
+        "Q = <strong>"+val(Q,"J")+"</strong>" ]);
+  },
+  function(){ /* cooling, kilograms */
+    var m = pick(MAT), mass = pick([0.5,1,2,3,5]), end = pick([10,20,25,30]), dT = pick([10,20,30,40,50]);
+    var start = end+dT, Q = mass*m.ck*dT;
+    return makeQ("mcT",
+      "<strong>"+fmt(mass,1)+" kg</strong> of "+m.name+" cools from <strong>"+start+" °C</strong> to <strong>"+end+" °C</strong>. How much heat does it release? (c = "+fmt(m.ck,0)+" J/kg·°C)",
+      "Q = mcΔT,  ΔT = start − end",
+      val(Q,"J",0),
+      [ dis(mass*m.ck*start,"J","That uses the starting temperature. ΔT is the change: "+start+" − "+end+" = "+dT+" °C.",0),
+        dis(mass*m.cg*dT,"J","Unit mismatch — per-gram c with kilograms.",1),
+        dis(mass*m.ck,"J","Dropped factor — mc with no ΔT.",0),
+        dis(mass*dT,"J","Dropped factor — mΔT with no c.",0) ],
+      [ "Formula first: Q = mcΔT",
+        "ΔT = "+start+" − "+end+" = "+dT+" °C",
+        "Q = "+fmt(mass,1)+" × "+fmt(m.ck,0)+" × "+dT,
+        "Q = <strong>"+val(Q,"J",0)+"</strong> released" ]);
+  },
+  function(){ /* pick the matching c */
+    var m = pick(MAT), kg = Math.random()<0.5;
+    var mass = kg ? pick([1,2,3])+" kg" : pick([100,200,500])+" g";
+    var right = kg ? fmt(m.ck,0)+" J/kg·°C" : m.cgT+" J/g·°C";
+    return makeQ("mcT",
+      "You are using Q = mcΔT for <strong>"+mass+"</strong> of "+m.name+", keeping the mass exactly as written. Which c matches?",
+      "Grams pair with J/g·°C · kilograms pair with J/kg·°C",
+      right,
+      [ disT(kg ? m.cgT+" J/g·°C" : fmt(m.ck,0)+" J/kg·°C",
+             kg ? "That c is per gram, but the mass is in kilograms." : "That c is per kilogram, but the mass is in grams."),
+        disT(fmt(m.ck,0)+" J/g·°C","Right digits, wrong unit — "+fmt(m.ck,0)+" is the per-kilogram value."),
+        disT(m.cgT+" J/kg·°C","Right digits, wrong unit — "+m.cgT+" is the per-gram value.") ],
+      [ "Match the units before you multiply.",
+        "Grams ↔ J/g·°C, kilograms ↔ J/kg·°C.",
+        "Here the mass is "+mass+", so use <strong>"+right+"</strong>." ]);
+  }
+];
+
+/* ---------- 3 · Rearranging & inverses ---------- */
+GEN.rearrange = [
+  function(){ /* solve ΔT */
+    var m = pick(MAT), mass = pick([100,200,250,500]), dT = pick([10,20,25,40,50]);
+    var Q = mass*m.cg*dT;
+    return makeQ("rearrange",
+      "<strong>"+fmt(Q,0)+" J</strong> of heat goes into <strong>"+mass+" g</strong> of "+m.name+" (c = "+m.cgT+" J/g·°C). How much does its temperature rise?",
+      "Q = mcΔT  →  ΔT = Q ÷ (mc)",
+      val(dT,"°C",0),
+      [ dis(Q/mass,"°C","That divides by the mass but forgets c. Divide by mc together.",1),
+        dis(Q/m.cg,"°C","That divides by c but forgets the mass. Divide by mc together.",0),
+        dis(mass*m.cg,"°C","That is mc by itself — the heat still has to be divided by it.",0),
+        dis(dT*10,"°C","Decimal slip — check the size of mc before dividing.",0) ],
+      [ "Formula first: Q = mcΔT, so ΔT = Q ÷ (mc)",
+        "ΔT = "+fmt(Q,0)+" ÷ ("+mass+" × "+m.cgT+") = "+fmt(Q,0)+" ÷ "+fmt(mass*m.cg,0),
+        "ΔT = <strong>"+val(dT,"°C",0)+"</strong>" ]);
+  },
+  function(){ /* solve mass */
+    var m = pick(MAT), mass = pick([50,100,200,250,500]), dT = pick([10,20,25,40]);
+    var Q = mass*m.cg*dT;
+    return makeQ("rearrange",
+      "It takes <strong>"+fmt(Q,0)+" J</strong> to warm a sample of "+m.name+" by <strong>"+dT+" °C</strong> (c = "+m.cgT+" J/g·°C). What is the sample's mass?",
+      "Q = mcΔT  →  m = Q ÷ (cΔT)",
+      val(mass,"g",0),
+      [ dis(Q/m.cg,"g","That divides by c but forgets ΔT. Divide by cΔT together.",0),
+        dis(Q/dT,"g","That divides by ΔT but forgets c. Divide by cΔT together.",0),
+        dis(m.cg*dT,"g","That is cΔT by itself — the heat still has to be divided by it.",1),
+        dis(mass*10,"g","Decimal slip — grams with J/g·°C, no thousands anywhere.",0) ],
+      [ "Formula first: Q = mcΔT, so m = Q ÷ (cΔT)",
+        "m = "+fmt(Q,0)+" ÷ ("+m.cgT+" × "+dT+") = "+fmt(Q,0)+" ÷ "+fmt(m.cg*dT,1),
+        "m = <strong>"+val(mass,"g",0)+"</strong>" ]);
+  },
+  function(){ /* solve c */
+    var c = pick([0.4,0.45,0.5,0.9,1.2,2.0]), mass = pick([100,200,250,500]), dT = pick([10,20,25,40]);
+    var Q = mass*c*dT;
+    return makeQ("rearrange",
+      "<strong>"+fmt(Q,0)+" J</strong> warms <strong>"+mass+" g</strong> of a mystery metal by <strong>"+dT+" °C</strong>. What is its specific heat c?",
+      "Q = mcΔT  →  c = Q ÷ (mΔT)",
+      val(c,"J/g·°C"),
+      [ dis(Q/mass,"J/g·°C","That divides by the mass but forgets ΔT. Divide by mΔT together.",1),
+        dis(Q/dT,"J/g·°C","That divides by ΔT but forgets the mass — that is the whole object's heat capacity.",0),
+        dis(c*10,"J/g·°C","Decimal slip. Most metals sit below 1 J/g·°C."),
+        dis(c/10,"J/g·°C","Decimal slip — recount the factors in mΔT.",3) ],
+      [ "Formula first: Q = mcΔT, so c = Q ÷ (mΔT)",
+        "c = "+fmt(Q,0)+" ÷ ("+mass+" × "+dT+") = "+fmt(Q,0)+" ÷ "+fmt(mass*dT,0),
+        "c = <strong>"+val(c,"J/g·°C")+"</strong>" ]);
+  },
+  function(){ /* inverse c, ratio */
+    var f = pick([2,3,4]), cA = pick([0.4,0.5]), cB = cA*f;
+    return makeQ("rearrange",
+      "Metal A has c = <strong>"+fmt(cA,1)+" J/g·°C</strong> and metal B has c = <strong>"+fmt(cB,1)+" J/g·°C</strong>. Equal masses get equal heat. What happens?",
+      "ΔT = Q ÷ (mc) — bigger c, smaller ΔT",
+      "A warms "+f+"× as much as B",
+      [ disT("B warms "+f+"× as much as A","Flipped! Bigger c means harder to warm, so B rises less."),
+        disT("Both warm the same amount","Same heat and mass, but c is different — c is exactly what decides the rise."),
+        disT("A warms exactly "+f+" °C more than B","The "+f+" is a ratio (×), not a number of degrees.") ],
+      [ "Formula first: ΔT = Q ÷ (mc)",
+        "c sits on the bottom, so it works backwards: bigger c → smaller ΔT.",
+        "B's c is "+f+"× A's, so <strong>A warms "+f+"× as much</strong>." ]);
+  },
+  function(){ /* most / least */
+    var most = Math.random()<0.5;
+    var right = most ? "Iron" : "Water";
+    var others = ["Water","Aluminum","Iron"].filter(function(x){ return x!==right; });
+    return makeQ("rearrange",
+      "Equal masses of water (c = 4.18), aluminum (c = 0.90), and iron (c = 0.45) each absorb the same heat. Which warms <strong>"+(most?"the most":"the least")+"</strong>?",
+      "ΔT = Q ÷ (mc) — bigger c, smaller ΔT",
+      right,
+      [ disT(others[0], most ? "Bigger c means harder to warm. Look for the smallest c." : "Smaller c warms easily. Look for the biggest c."),
+        disT(others[1], "Compare all three c values — c on the bottom flips the order."),
+        disT("All three warm the same","Same heat and mass, but different c means different ΔT.") ],
+      [ "Formula first: ΔT = Q ÷ (mc)",
+        "c is on the bottom: smallest c (iron, 0.45) rises most; biggest c (water, 4.18) rises least.",
+        "So the answer is <strong>"+right+"</strong>." ]);
+  },
+  function(){ /* change one factor */
+    var s = pick([
+      {text:"the mass is doubled", f:0.5, why:"Twice the mass shares the same heat, so ΔT halves."},
+      {text:"the mass is tripled", f:1/3, why:"Three times the mass shares the same heat, so ΔT is one third."},
+      {text:"a material with double the c is used", f:0.5, why:"Double c is twice as hard to warm, so ΔT halves."},
+      {text:"the mass is cut in half", f:2, why:"Half the mass gets all the heat, so ΔT doubles."},
+      {text:"a material with half the c is used", f:2, why:"Half the c is twice as easy to warm, so ΔT doubles."}
+    ]);
+    var dT0 = pick([12,20,24,30,40,60]), ans = dT0*s.f;
+    return makeQ("rearrange",
+      "A sample absorbs some heat and warms by <strong>"+dT0+" °C</strong>. The same heat is used again, but "+s.text+". What is the new ΔT?",
+      "ΔT = Q ÷ (mc)",
+      val(ans,"°C",1),
+      [ dis(dT0/s.f,"°C","Flipped! Mass and c sit on the bottom, so they push ΔT the other way.",1),
+        dis(dT0,"°C","Something changed in mc, so ΔT has to change too.",0),
+        dis(ans+ (s.f<1?4:10),"°C","Use the ratio, not adding or subtracting degrees.",1) ],
+      [ "Formula first: ΔT = Q ÷ (mc)",
+        s.why,
+        "New ΔT = <strong>"+val(ans,"°C",1)+"</strong>" ]);
+  },
+  function(){ /* heat capacity of whole object */
+    var m = pick(MAT.slice(1)), mass = pick([100,200,250,400,500]);
+    var C = mass*m.cg;
+    return makeQ("rearrange",
+      "A <strong>"+mass+" g</strong> block of "+m.name+" has c = "+m.cgT+" J/g·°C. What is the heat capacity C of the whole block?",
+      "C = mc  (whole object) · c is per gram",
+      val(C,"J/°C",0),
+      [ dis(m.cg,"J/°C","That is c, per gram. The whole block needs mc."),
+        dis(mass,"J/°C","That is just the mass — c still has to multiply in.",0),
+        dis(C*10,"J/°C","Decimal slip — "+mass+" × "+m.cgT+" is "+fmt(C,0)+".",0),
+        dis(mass/m.cg,"J/°C","Multiply, do not divide: C = mc.",0) ],
+      [ "Formula first: C = mc (c is per gram, C is the whole object)",
+        "C = "+mass+" × "+m.cgT,
+        "C = <strong>"+val(C,"J/°C",0)+"</strong> — that many joules per degree." ]);
+  }
+];
+
+/* ---------- 4 · Q = mL ---------- */
+GEN.phase = [
+  function(){ /* melt, grams */
+    var mass = pick([50,100,150,200,250,500]), Q = mass*334;
+    return makeQ("phase",
+      "How much heat melts <strong>"+mass+" g</strong> of ice at 0 °C? (L<sub>f</sub> = 334 J/g)",
+      "Q = mL  (phase change — no ΔT)",
+      val(Q,"J",0),
+      [ dis(mass*2260,"J","That is L<sub>v</sub> for boiling. Melting uses L<sub>f</sub> = 334 J/g.",0),
+        dis(mass*4.18,"J","4.18 is c for warming water. Melting uses L, not c.",0),
+        dis(334,"J","That melts one gram. Multiply by the mass.",0),
+        dis(Q*10,"J","Decimal slip — grams with J/g, no thousands.",0) ],
+      [ "Formula first: Q = mL (no ΔT — the temperature stays at 0 °C)",
+        "Q = "+mass+" × 334",
+        "Q = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* melt, kilograms */
+    var mass = pick([0.5,1,2,3,4,5]), Q = mass*334000;
+    return makeQ("phase",
+      "How much heat melts <strong>"+fmt(mass,1)+" kg</strong> of ice at 0 °C? (L<sub>f</sub> = 334,000 J/kg)",
+      "Q = mL  (phase change — no ΔT)",
+      val(Q,"J",0),
+      [ dis(mass*334,"J","Unit mismatch — 334 J/g with kilograms. Use 334,000 J/kg.",0),
+        dis(mass*2260000,"J","That is L<sub>v</sub> for boiling. Melting uses L<sub>f</sub>.",0),
+        dis(mass*4200,"J","4,200 is c for warming. Melting uses L, not c.",0) ],
+      [ "Formula first: Q = mL",
+        "Units match: kilograms with J/kg ✓",
+        "Q = "+fmt(mass,1)+" × 334,000",
+        "Q = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* vaporize */
+    var mass = pick([10,20,25,50,100,200]), Q = mass*2260;
+    return makeQ("phase",
+      "How much heat boils away <strong>"+mass+" g</strong> of water at 100 °C? (L<sub>v</sub> = 2,260 J/g)",
+      "Q = mL  (phase change — no ΔT)",
+      val(Q,"J",0),
+      [ dis(mass*334,"J","That is L<sub>f</sub> for melting. Boiling uses L<sub>v</sub> = 2,260 J/g.",0),
+        dis(mass*4.18*100,"J","That warms water by 100 °C. Boiling away is a phase change: Q = mL.",0),
+        dis(2260,"J","That boils one gram. Multiply by the mass.",0) ],
+      [ "Formula first: Q = mL (temperature stays at 100 °C while it boils)",
+        "Q = "+mass+" × 2,260",
+        "Q = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* heat released */
+    var freeze = Math.random()<0.5;
+    var mass = freeze ? pick([100,200,250,500]) : pick([10,20,50,100]);
+    var L = freeze ? 334 : 2260, Q = mass*L;
+    return makeQ("phase",
+      freeze
+        ? "<strong>"+mass+" g</strong> of water freezes at 0 °C. How much heat is released? (L<sub>f</sub> = 334 J/g)"
+        : "<strong>"+mass+" g</strong> of steam condenses at 100 °C. How much heat is released? (L<sub>v</sub> = 2,260 J/g)",
+      "Q = mL  — same size either direction",
+      val(Q,"J",0),
+      [ dis(mass*(freeze?2260:334),"J", freeze ? "That is the boiling L. Freezing uses L<sub>f</sub> = 334 J/g." : "That is the melting L. Condensing uses L<sub>v</sub> = 2,260 J/g.",0),
+        dis(mass*4.18,"J","4.18 is c for temperature change. This is a phase change: Q = mL.",0),
+        dis(0,"J","The temperature does not change, but energy still moves — that is the whole point of L.",0) ],
+      [ "Formula first: Q = mL",
+        (freeze ? "Freezing releases the same heat melting absorbed." : "Condensing releases the same heat boiling absorbed."),
+        "Q = "+mass+" × "+fmt(L,0)+" = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* solve mass */
+    var melt = Math.random()<0.5;
+    var mass = melt ? pick([50,100,200,250]) : pick([10,20,50,100]);
+    var L = melt ? 334 : 2260, Q = mass*L;
+    return makeQ("phase",
+      "<strong>"+fmt(Q,0)+" J</strong> of heat is available. How much "+(melt?"ice can it melt at 0 °C":"water can it boil away at 100 °C")+"? (L = "+fmt(L,0)+" J/g)",
+      "Q = mL  →  m = Q ÷ L",
+      val(mass,"g",0),
+      [ dis(Q/(melt?2260:334),"g","Wrong L — check whether this is melting (334) or boiling (2,260).",1),
+        dis(mass*10,"g","Decimal slip — divide the joules by L and check the size.",0),
+        dis(L,"g","That is L itself, not a mass.",0) ],
+      [ "Formula first: Q = mL, so m = Q ÷ L",
+        "m = "+fmt(Q,0)+" ÷ "+fmt(L,0),
+        "m = <strong>"+val(mass,"g",0)+"</strong>" ]);
+  },
+  function(){ /* two-step: melt then warm */
+    var mass = pick([50,100,200]), dT = pick([10,20,25,50]);
+    var melt = mass*334, warm = mass*4.18*dT, Q = melt+warm;
+    return makeQ("phase",
+      "How much heat takes <strong>"+mass+" g</strong> of ice at 0 °C to water at <strong>"+dT+" °C</strong>? (L<sub>f</sub> = 334 J/g, c = 4.18 J/g·°C)",
+      "Two steps: Q = mL, then Q = mcΔT",
+      val(Q,"J",0),
+      [ dis(melt,"J","That only melts it. The water still has to warm to "+dT+" °C.",0),
+        dis(warm,"J","That only warms it. Melting comes first, and it is the bigger step.",0),
+        dis(mass*334*dT,"J","ΔT does not belong in the melting step — melting has no temperature change.",0),
+        dis(mass*(334+dT),"J","The warming step needs c too: mcΔT, all three factors.",0) ],
+      [ "Two steps. Melt first: Q = mL = "+mass+" × 334 = "+fmt(melt,0)+" J",
+        "Then warm: Q = mcΔT = "+mass+" × 4.18 × "+dT+" = "+fmt(warm,0)+" J",
+        "Total = "+fmt(melt,0)+" + "+fmt(warm,0)+" = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* temperature during phase change */
+    var ice = Math.random()<0.5;
+    return makeQ("phase",
+      ice
+        ? "Heat keeps flowing into a cup of ice and water at <strong>0 °C</strong> while the ice melts. What does the thermometer do?"
+        : "A pot of water is boiling hard at <strong>100 °C</strong> and the burner stays on. What does the thermometer do?",
+      "During a phase change, temperature holds still",
+      ice ? "It stays at 0 °C until the ice is gone" : "It stays at 100 °C while water remains",
+      [ disT("It rises steadily the whole time","The heat is busy breaking bonds, not raising temperature."),
+        disT("It drops, because melting is cold","Heat is going in, not out — the temperature just holds still."),
+        disT(ice ? "It jumps straight to 100 °C" : "It climbs past 100 °C quickly","Phase changes take a lot of energy at one fixed temperature.") ],
+      [ "During a phase change the energy breaks bonds instead of speeding molecules up.",
+        "Temperature holds still until the change finishes.",
+        "That is why Q = mL has <strong>no ΔT</strong>." ]);
+  },
+  function(){ /* direction of energy */
+    var right = pick(["Freezing","Condensing"]);
+    return makeQ("phase",
+      "Which of these <strong>releases</strong> energy to the surroundings?",
+      "Melting & boiling absorb · freezing & condensing release",
+      right,
+      [ disT("Melting","Melting absorbs — ice needs heat coming in."),
+        disT("Vaporization","Vaporization absorbs a lot — that is why sweating cools you."),
+        disT("Sublimation","Sublimation (solid straight to gas) absorbs energy too.") ],
+      [ "Going toward gas absorbs energy; going toward solid releases it.",
+        "Melting, vaporization, and sublimation all absorb.",
+        "<strong>"+right+"</strong> releases." ]);
+  }
+];
+
+/* ---------- 5 · Gas laws ---------- */
+function cleanCombo(fn){ /* retry random picks until the numbers come out clean */
+  for(var i=0;i<200;i++){ var r = fn(); if(r) return r; }
+  throw new Error("no clean combo");
+}
+GEN.gas = [
+  function(){ /* PV=nRT atm/L, solve V */
+    var c = cleanCombo(function(){
+      var n=pick([0.5,1,2,3]), T=pick([200,300,400]), P=pick([2,3,4]);
+      var V=n*0.0821*T/P;
+      return Math.abs(V*100-Math.round(V*100))<1e-6 && V>=4 ? {n:n,T:T,P:P,V:V} : null;
+    });
+    return makeQ("gas",
+      "<strong>"+fmt(c.n,1)+" mol</strong> of gas at <strong>"+c.T+" K</strong> is held at <strong>"+c.P+" atm</strong>. What is its volume? (R = 0.0821 L·atm/mol·K)",
+      "PV = nRT  →  V = nRT ÷ P",
+      val(c.V,"L"),
+      [ dis(c.n*0.0821*c.T,"L","That is nRT with no dividing by P. Count the factors on both sides."),
+        dis(c.n*8.314*c.T/c.P,"L","Wrong R — 8.314 goes with pascals and cubic meters, not atm and liters.",0),
+        dis(c.n*0.0821*c.T*c.P,"L","P divides, it does not multiply. More pressure means less volume."),
+        dis(0.0821*c.T/c.P,"L","Dropped factor — the moles n still have to multiply in.") ],
+      [ "Formula first: PV = nRT, so V = nRT ÷ P",
+        "Atm and liters → R = 0.0821 ✓, T in kelvin ✓",
+        "V = "+fmt(c.n,1)+" × 0.0821 × "+c.T+" ÷ "+c.P,
+        "V = <strong>"+val(c.V,"L")+"</strong>" ]);
+  },
+  function(){ /* PV=nRT atm/L, solve P */
+    var c = cleanCombo(function(){
+      var n=pick([1,2,3]), T=pick([200,300,400]), P=pick([1,2,3]);
+      var V=n*0.0821*T/P;
+      return Math.abs(V*100-Math.round(V*100))<1e-6 ? {n:n,T:T,P:P,V:V} : null;
+    });
+    return makeQ("gas",
+      "<strong>"+c.n+" mol</strong> of gas at <strong>"+c.T+" K</strong> fills <strong>"+fmt(c.V)+" L</strong>. What is the pressure? (R = 0.0821 L·atm/mol·K)",
+      "PV = nRT  →  P = nRT ÷ V",
+      val(c.P,"atm",0),
+      [ dis(c.n*0.0821*c.T,"atm","That is nRT with no dividing by V."),
+        dis(c.n*8.314*c.T/c.V,"atm","Wrong R — 8.314 belongs with pascals and cubic meters.",0),
+        dis(c.V/(c.n*0.0821*c.T),"atm","Upside down — P = nRT ÷ V, not V ÷ nRT.",3),
+        dis(c.P*10,"atm","Decimal slip — check the size of nRT first.",0) ],
+      [ "Formula first: PV = nRT, so P = nRT ÷ V",
+        "P = "+c.n+" × 0.0821 × "+c.T+" ÷ "+fmt(c.V),
+        "P = <strong>"+val(c.P,"atm",0)+"</strong>" ]);
+  },
+  function(){ /* PV=nRT with °C given */
+    var s = pick([{C:27,K:300},{C:127,K:400},{C:327,K:600}]);
+    var n = pick([1,2]), P = 2, V = n*0.0821*s.K/P;
+    return makeQ("gas",
+      "<strong>"+n+" mol</strong> of gas at <strong>"+s.C+" °C</strong> is held at <strong>2 atm</strong>. What is its volume? (R = 0.0821; use K = °C + 273)",
+      "PV = nRT — T must be kelvin",
+      val(V,"L"),
+      [ dis(n*0.0821*s.C/P,"L","That uses Celsius directly. Gas laws only work in kelvin."),
+        dis(n*0.0821*s.K,"L","Dropped step — nRT still has to be divided by P."),
+        dis(n*8.314*s.K/P,"L","Wrong R — atm and liters take 0.0821.",0) ],
+      [ "Kelvin first: "+s.C+" + 273 = "+s.K+" K",
+        "Formula: V = nRT ÷ P = "+n+" × 0.0821 × "+s.K+" ÷ 2",
+        "V = <strong>"+val(V,"L")+"</strong>" ]);
+  },
+  function(){ /* SI: solve P in pascals */
+    var n=pick([1,2,3]), T=pick([300,400]), V=pick([0.02,0.025,0.05,0.1]);
+    var P=n*8.314*T/V;
+    return makeQ("gas",
+      "<strong>"+n+" mol</strong> of gas at <strong>"+T+" K</strong> fills <strong>"+fmt(V,3)+" m³</strong>. What is the pressure in pascals? (R = 8.314 J/mol·K)",
+      "PV = nRT  →  P = nRT ÷ V   (Pa and m³ take R = 8.314)",
+      val(P,"Pa",0),
+      [ dis(n*0.0821*T/V,"Pa","Wrong R — 0.0821 goes with atm and liters. Pascals and m³ take 8.314.",0),
+        dis(n*8.314*T,"Pa","That is nRT with no dividing by V.",1),
+        dis(n*8.314*T*V,"Pa","V divides, it does not multiply.",1) ],
+      [ "Formula first: PV = nRT, so P = nRT ÷ V",
+        "Pascals and cubic meters → R = 8.314 ✓",
+        "P = "+n+" × 8.314 × "+T+" ÷ "+fmt(V,3),
+        "P = <strong>"+val(P,"Pa",0)+"</strong>" ]);
+  },
+  function(){ /* SI: volume, answer in liters */
+    var n=pick([1,2]), T=pick([300,400]), Vm3=pick([0.01,0.02,0.025,0.05,0.1]);
+    var P=n*8.314*T/Vm3, VL=Vm3*1000;
+    return makeQ("gas",
+      "<strong>"+n+" mol</strong> of gas at <strong>"+T+" K</strong> is held at <strong>"+fmt(P,0)+" Pa</strong>. What is its volume in liters? (R = 8.314; 1 m³ = 1,000 L)",
+      "V = nRT ÷ P gives m³ — then × 1,000 for liters",
+      val(VL,"L",0),
+      [ dis(Vm3,"L","That is the volume in cubic meters. Liters need × 1,000.",3),
+        dis(Vm3*100,"L","One zero short — 1 m³ = 1,000 L, not 100.",1),
+        dis(Vm3*10000,"L","One zero too many — 1 m³ = 1,000 L.",0) ],
+      [ "Formula first: V = nRT ÷ P",
+        "V = "+n+" × 8.314 × "+T+" ÷ "+fmt(P,0)+" = "+fmt(Vm3,3)+" m³",
+        "Convert: "+fmt(Vm3,3)+" × 1,000 = <strong>"+val(VL,"L",0)+"</strong>" ]);
+  },
+  function(){ /* Boyle */
+    var c = cleanCombo(function(){
+      var P1=pick([1,2,3,4,6]), V1=pick([2,3,4,6,8,12]), f=pick([0.5,2,3]);
+      var V2=V1*f, P2=P1/f;
+      return Number.isInteger(V2) && P2>=0.5 && Math.abs(P2*2-Math.round(P2*2))<1e-9
+        ? {P1:P1,V1:V1,f:f,V2:V2,P2:P2} : null;
+    });
+    var word = c.f>1 ? "expands" : "is squeezed";
+    return makeQ("gas",
+      "A gas at <strong>"+c.P1+" atm</strong> takes up <strong>"+c.V1+" L</strong>. At the same temperature it "+word+" to <strong>"+c.V2+" L</strong>. What is the new pressure?",
+      "Boyle: P₁V₁ = P₂V₂ — pressure and volume move opposite ways",
+      val(c.P2,"atm",1),
+      [ dis(c.P1*c.f,"atm","Same direction trap! Volume "+(c.f>1?"grew, so pressure must drop":"shrank, so pressure must rise")+".",1),
+        dis(c.P1,"atm","The volume changed, so the pressure has to change too.",0),
+        dis(c.P1*c.V1,"atm","That is P₁V₁ — it still has to be divided by V₂.",0),
+        dis(c.P2*2,"atm","Check the ratio: V₂ ÷ V₁ tells you the factor.",1),
+        dis(c.P2/2,"atm","The volume ratio applies once — do not apply it twice.",2),
+        dis(c.V2,"atm","That is the new volume, not a pressure.",0) ],
+      [ "Formula first: P₁V₁ = P₂V₂, so P₂ = P₁V₁ ÷ V₂",
+        "Which way? Volume "+(c.f>1?"up":"down")+" means pressure "+(c.f>1?"down":"up")+".",
+        "P₂ = "+c.P1+" × "+c.V1+" ÷ "+c.V2+" = <strong>"+val(c.P2,"atm",1)+"</strong>" ]);
+  },
+  function(){ /* Charles, kelvin */
+    var T1=pick([200,300]), r=pick([0.5,1.5,2]), V1=pick([4,6,8,12]);
+    var T2=T1*r, V2=V1*r;
+    return makeQ("gas",
+      "A balloon holds <strong>"+V1+" L</strong> at <strong>"+T1+" K</strong>. At the same pressure it is "+(r>1?"warmed":"cooled")+" to <strong>"+T2+" K</strong>. What is the new volume?",
+      "Charles: V/T stays constant (kelvin)",
+      val(V2,"L",1),
+      [ dis(V1/r,"L","Flipped! Volume and kelvin temperature move the same way.",1),
+        dis(V1,"L","The temperature changed, so the volume changes too.",0),
+        dis(V2*2,"L","Check the ratio: "+T2+" ÷ "+T1+" = "+fmt(r,2)+", applied once.",1),
+        dis(V2/2,"L","The ratio applies once — do not apply it twice.",1) ],
+      [ "Formula first: V₁/T₁ = V₂/T₂, so V₂ = V₁ × T₂ ÷ T₁",
+        "Kelvin ratio: "+T2+" ÷ "+T1+" = "+fmt(r,2),
+        "V₂ = "+V1+" × "+fmt(r,2)+" = <strong>"+val(V2,"L",1)+"</strong>" ]);
+  },
+  function(){ /* Gay-Lussac */
+    var T1=pick([200,300]), r=pick([0.5,1.5,2]), P1=pick([2,4,6,8]);
+    var T2=T1*r, P2=P1*r;
+    return makeQ("gas",
+      "A sealed rigid can of gas is at <strong>"+P1+" atm</strong> and <strong>"+T1+" K</strong>. It is "+(r>1?"heated":"cooled")+" to <strong>"+T2+" K</strong>. What is the new pressure?",
+      "Gay-Lussac: P/T stays constant (kelvin)",
+      val(P2,"atm",1),
+      [ dis(P1/r,"atm","Flipped! In a rigid can, pressure and kelvin temperature move the same way.",1),
+        dis(P1,"atm","The can is rigid, but pressure still changes with temperature.",0),
+        dis(P2*2,"atm","Check the ratio: "+T2+" ÷ "+T1+" = "+fmt(r,2)+", applied once.",1),
+        dis(P2/2,"atm","The ratio applies once — do not apply it twice.",1) ],
+      [ "Formula first: P₁/T₁ = P₂/T₂, so P₂ = P₁ × T₂ ÷ T₁",
+        "Kelvin ratio: "+T2+" ÷ "+T1+" = "+fmt(r,2),
+        "P₂ = "+P1+" × "+fmt(r,2)+" = <strong>"+val(P2,"atm",1)+"</strong>" ]);
+  },
+  function(){ /* Charles with °C trap */
+    var s = pick([{C1:27,C2:327,K1:300,K2:600},{C1:27,C2:127,K1:300,K2:400},
+                  {C1:127,C2:527,K1:400,K2:800},{C1:77,C2:427,K1:350,K2:700}]);
+    var V1 = pick([3,6,9,12]), r = s.K2/s.K1, V2 = V1*r;
+    return makeQ("gas",
+      "A balloon holds <strong>"+V1+" L</strong> at <strong>"+s.C1+" °C</strong>. At the same pressure it warms to <strong>"+s.C2+" °C</strong>. What is the new volume? (use K = °C + 273)",
+      "Charles: V/T constant — kelvin, never Celsius",
+      val(V2,"L",1),
+      [ dis(V1*s.C2/s.C1,"L","That uses the Celsius ratio. Gas laws only work in kelvin.",1),
+        dis(V1/r,"L","Flipped! Warmer gas takes more room at the same pressure.",1),
+        dis(V1,"L","The temperature changed, so the volume changes too.",0) ],
+      [ "Kelvin first: "+s.C1+" °C = "+s.K1+" K and "+s.C2+" °C = "+s.K2+" K",
+        "Formula: V₂ = V₁ × T₂ ÷ T₁ = "+V1+" × "+s.K2+" ÷ "+s.K1,
+        "V₂ = <strong>"+val(V2,"L",1)+"</strong>" ]);
+  },
+  function(){ /* STP */
+    var n=pick([0.5,1,2,3,4,5]), V=n*22.4;
+    return makeQ("gas",
+      "At STP (0 °C, 1 atm), what volume do <strong>"+fmt(n,1)+" mol</strong> of gas take up?",
+      "At STP, 1 mol of gas = 22.4 L",
+      val(V,"L",1),
+      [ dis(22.4/n,"L","Flipped — more moles means more volume. Multiply.",1),
+        dis(22.4,"L","That is one mole. Multiply by "+fmt(n,1)+".",1),
+        dis(n*2.24,"L","Decimal slip — 22.4 L per mole, not 2.24.",1),
+        dis(n*24.63,"L","24.63 L is a mole at 300 K. STP is 0 °C, where it is 22.4 L.",1),
+        dis(V*2,"L","22.4 L per mole, counted once per mole.",1),
+        dis(V/2,"L","More moles, more volume — multiply by the moles.",1) ],
+      [ "Formula first: at STP, 1 mol = 22.4 L",
+        "V = "+fmt(n,1)+" × 22.4",
+        "V = <strong>"+val(V,"L",1)+"</strong>" ]);
+  }
+];
+
+/* ---------- 6 · Calorimetry ---------- */
+GEN.calorimetry = [
+  function(){ /* mixing two waters */
+    var c = cleanCombo(function(){
+      var mh=pick([100,200,300]), mc=pick([100,200,300]), Th=pick([60,70,80,90]), Tc=pick([10,20,25]);
+      var Tf=(mh*Th+mc*Tc)/(mh+mc);
+      return mh!==mc && Number.isInteger(Tf) ? {mh:mh,mc:mc,Th:Th,Tc:Tc,Tf:Tf} : null;
+    });
+    var flipped=(c.mc*c.Th+c.mh*c.Tc)/(c.mh+c.mc);
+    return makeQ("calorimetry",
+      "<strong>"+c.mh+" g</strong> of water at <strong>"+c.Th+" °C</strong> is mixed with <strong>"+c.mc+" g</strong> of water at <strong>"+c.Tc+" °C</strong>. What is the final temperature? (Ignore the cup.)",
+      "Heat lost = heat gained — the bigger mass wins more",
+      val(c.Tf,"°C",0),
+      [ dis((c.Th+c.Tc)/2,"°C","Plain average only works for equal masses. Weight by mass.",1),
+        dis(flipped,"°C","The masses are swapped — the final temperature sits closer to the bigger mass.",1),
+        dis(c.Th,"°C","The cold water has to pull the temperature down.",0),
+        dis(c.Tc+(c.Th-c.Tc)/4,"°C","Weight it properly: (m₁T₁ + m₂T₂) ÷ (m₁ + m₂).",1) ],
+      [ "Heat lost = heat gained, and c is the same for both waters.",
+        "T = ("+c.mh+" × "+c.Th+" + "+c.mc+" × "+c.Tc+") ÷ ("+c.mh+" + "+c.mc+")",
+        "T = <strong>"+val(c.Tf,"°C",0)+"</strong> — closer to the bigger mass." ]);
+  },
+  function(){ /* heat lost = heat gained */
+    var mass=pick([100,200,250,500]), dT=pick([5,10,20,25]), Q=mass*4.18*dT;
+    return makeQ("calorimetry",
+      "A hot metal block drops into <strong>"+mass+" g</strong> of water and the water warms by <strong>"+dT+" °C</strong> (c = 4.18 J/g·°C). Ignoring the cup, how much heat did the metal lose?",
+      "Heat lost by metal = heat gained by water = mcΔT",
+      val(Q,"J",0),
+      [ dis(mass*4.18,"J","Dropped factor — mc with no ΔT.",0),
+        dis(mass*dT,"J","Dropped factor — mΔT with no c.",0),
+        dis(4.18*dT,"J","Dropped factor — cΔT with no mass.",1) ],
+      [ "Heat lost = heat gained, so find what the water gained.",
+        "Q = mcΔT = "+mass+" × 4.18 × "+dT,
+        "Q = <strong>"+val(Q,"J",0)+"</strong> — the metal lost exactly that." ]);
+  },
+  function(){ /* C = Q/ΔT */
+    var C=pick([50,80,100,150,200,250]), dT=pick([5,10,20,25]), Q=C*dT;
+    return makeQ("calorimetry",
+      "A calorimeter absorbs <strong>"+fmt(Q,0)+" J</strong> and its temperature rises by <strong>"+dT+" °C</strong>. What is its heat capacity C?",
+      "C = Q ÷ ΔT  (the whole calorimeter)",
+      val(C,"J/°C",0),
+      [ dis(Q,"J/°C","That is the heat itself. Per degree means divide by ΔT.",0),
+        dis(Q*dT,"J/°C","Divide, do not multiply: C = Q ÷ ΔT.",0),
+        dis(C*10,"J/°C","Decimal slip — "+fmt(Q,0)+" ÷ "+dT+" is "+C+".",0),
+        dis(dT,"J/°C","That is the temperature rise, not the heat capacity.",0),
+        dis(C/10,"J/°C","Decimal slip — check the size of Q ÷ ΔT.",0) ],
+      [ "Formula first: C = Q ÷ ΔT",
+        "C = "+fmt(Q,0)+" ÷ "+dT,
+        "C = <strong>"+val(C,"J/°C",0)+"</strong>" ]);
+  },
+  function(){ /* Q = CΔT */
+    var C=pick([50,80,100,150,200,250]), dT=pick([5,10,20,25]), Q=C*dT;
+    return makeQ("calorimetry",
+      "A calorimeter has heat capacity <strong>C = "+C+" J/°C</strong>. It warms by <strong>"+dT+" °C</strong> during an experiment. How much heat did the calorimeter itself absorb?",
+      "Q = CΔT",
+      val(Q,"J",0),
+      [ dis(C/dT,"J","Multiply, do not divide: Q = CΔT.",1),
+        dis(C,"J","That is one degree's worth. Multiply by ΔT.",0),
+        dis(C+dT,"J","Factors multiply — never add them.",0) ],
+      [ "Formula first: Q = CΔT (C already covers the whole calorimeter)",
+        "Q = "+C+" × "+dT,
+        "Q = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* include the calorimeter */
+    var mass=pick([100,200]), dT=pick([10,20]), C=pick([50,100,150]);
+    var Qw=mass*4.18*dT, Qc=C*dT, Q=Qw+Qc;
+    return makeQ("calorimetry",
+      "A metal block warms <strong>"+mass+" g</strong> of water (c = 4.18 J/g·°C) and its calorimeter (C = "+C+" J/°C) by <strong>"+dT+" °C</strong>. How much heat did the metal lose in total?",
+      "Heat lost = water's mcΔT + calorimeter's CΔT",
+      val(Q,"J",0),
+      [ dis(Qw,"J","That forgets the calorimeter — it warms up too, and it counts.",0),
+        dis(Qc,"J","That is only the calorimeter. The water absorbed most of it.",0),
+        dis(Qw-Qc,"J","Add them. Both the water and the cup gained heat.",0) ],
+      [ "Water: mcΔT = "+mass+" × 4.18 × "+dT+" = "+fmt(Qw,0)+" J",
+        "Calorimeter: CΔT = "+C+" × "+dT+" = "+fmt(Qc,0)+" J",
+        "Total lost by the metal = "+fmt(Qw,0)+" + "+fmt(Qc,0)+" = <strong>"+val(Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* metal c from calorimetry */
+    var c=pick([0.4,0.45,0.5,0.9]), mass=pick([100,200,250]), dT=pick([20,40,50,80]);
+    var Q=mass*c*dT;
+    return makeQ("calorimetry",
+      "In a calorimeter, a <strong>"+mass+" g</strong> metal sample cools by <strong>"+dT+" °C</strong> and gives up <strong>"+fmt(Q,0)+" J</strong>. What is the metal's specific heat?",
+      "c = Q ÷ (mΔT)",
+      val(c,"J/g·°C"),
+      [ dis(Q/mass,"J/g·°C","Forgot ΔT — divide by mΔT together.",1),
+        dis(Q/dT,"J/g·°C","Forgot the mass — that is the whole sample's C, not c.",0),
+        dis(c*10,"J/g·°C","Decimal slip. Metals sit below 1 J/g·°C.") ],
+      [ "Formula first: Q = mcΔT, so c = Q ÷ (mΔT)",
+        "c = "+fmt(Q,0)+" ÷ ("+mass+" × "+dT+")",
+        "c = <strong>"+val(c,"J/g·°C")+"</strong>" ]);
+  },
+  function(){ /* instruments and calorimeter types */
+    var s = pick([
+      {q:"Which device is built to <strong>measure heat</strong> given off or absorbed in a process?",
+       right:"A calorimeter",
+       wrong:[["A thermometer","A thermometer only reads temperature. The calorimeter is the insulated setup that tracks the heat."],
+              ["A barometer","A barometer measures air pressure."],
+              ["A balance","A balance measures mass."]],
+       steps:["A thermometer reads temperature — one ingredient.","The <strong>calorimeter</strong> is the insulated container that lets you measure the heat itself."]},
+      {q:"A <strong>coffee-cup calorimeter</strong> is open to the air. What stays (about) constant while it works?",
+       right:"Pressure — the air's pressure",
+       wrong:[["Volume","An open cup cannot lock the volume. A sealed bomb does that."],
+              ["Temperature","Temperature is the thing that changes — that is what you measure."],
+              ["Internal energy","Energy moves between the reaction and the water; that is the point."]],
+       steps:["Open to the air means the air sets the pressure.","A coffee-cup calorimeter works at <strong>constant pressure</strong>; a sealed bomb works at constant volume."]},
+      {q:"A <strong>bomb calorimeter</strong> is a strong sealed steel container, often used to burn food samples. What stays constant inside it?",
+       right:"Volume",
+       wrong:[["Pressure","Sealed and rigid — pressure can climb. The volume cannot change."],
+              ["Temperature","Temperature rises; measuring that rise is the whole job."],
+              ["Heat","Heat flows out into the surrounding water to be measured."]],
+       steps:["Rigid sealed walls cannot move, so no expansion work.","A bomb calorimeter works at <strong>constant volume</strong>."]}
+    ]);
+    return makeQ("calorimetry", s.q,
+      "Calorimeter measures heat · cup = constant P · bomb = constant V",
+      s.right,
+      s.wrong.map(function(w){ return disT(w[0], w[1]); }),
+      s.steps);
+  }
+];
+
+/* ---------- 7 · First law ---------- */
+GEN.firstlaw = [
+  function(){ /* basic ΔU = Q − W */
+    var Q=pick([600,800,1000,1200,1500,2000]), W=pick([200,300,400,500]);
+    if(W>=Q) W=200;
+    return makeQ("firstlaw",
+      "A gas absorbs <strong>"+fmt(Q,0)+" J</strong> of heat and does <strong>"+W+" J</strong> of work pushing a piston. What is ΔU, the change in internal energy?",
+      "ΔU = Q − W  (W = work done BY the system)",
+      val(Q-W,"J",0),
+      [ dis(Q+W,"J","Work done by the gas carries energy out, so it subtracts.",0),
+        dis(W-Q,"J","Backwards — ΔU = Q − W, heat first.",0),
+        dis(Q,"J","That forgets the work the gas did.",0) ],
+      [ "Formula first: ΔU = Q − W",
+        "ΔU = "+fmt(Q,0)+" − "+W,
+        "ΔU = <strong>"+val(Q-W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* work done ON the system */
+    var Q=pick([300,500,800,1000]), W=pick([200,400,500,600]);
+    return makeQ("firstlaw",
+      "A gas absorbs <strong>"+fmt(Q,0)+" J</strong> of heat while a piston does <strong>"+W+" J</strong> of work <strong>on</strong> the gas, squeezing it. What is ΔU?",
+      "ΔU = Q − W — work ON the system makes W negative",
+      val(Q+W,"J",0),
+      [ dis(Q-W,"J","Sign trap! Work done on the gas adds energy. W is negative here, so ΔU = Q − (−"+W+").",0),
+        dis(Q,"J","That forgets the squeezing work.",0),
+        dis(W,"J","That forgets the heat that came in.",0),
+        dis(-(Q+W),"J","Wrong sign — both the heat and the squeezing add energy.",0),
+        dis(0,"J","Energy came in two ways. ΔU is not zero.",0) ],
+      [ "Formula first: ΔU = Q − W, with W = work done BY the gas.",
+        "Work was done ON it, so W = −"+W+" J.",
+        "ΔU = "+fmt(Q,0)+" − (−"+W+") = <strong>"+val(Q+W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* heat leaves */
+    var Q=pick([500,700,900,1200]), W=pick([200,300,400]);
+    return makeQ("firstlaw",
+      "A gas <strong>loses "+fmt(Q,0)+" J</strong> of heat to its surroundings and does <strong>"+W+" J</strong> of work. What is ΔU?",
+      "ΔU = Q − W — heat leaving makes Q negative",
+      val(-Q-W,"J",0),
+      [ dis(-(Q-W),"J","Both heat and work carry energy out here, so the losses add.",0),
+        dis(Q+W,"J","Wrong sign — the gas lost energy both ways.",0),
+        dis(-Q,"J","That forgets the work the gas did.",0) ],
+      [ "Formula first: ΔU = Q − W",
+        "Heat left, so Q = −"+fmt(Q,0)+" J. ΔU = −"+fmt(Q,0)+" − "+W,
+        "ΔU = <strong>"+val(-Q-W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* solve W */
+    var Q=pick([800,1000,1500,2000]), dU=pick([300,500,600,800]);
+    if(dU>=Q) dU=300;
+    var W=Q-dU;
+    return makeQ("firstlaw",
+      "A gas absorbs <strong>"+fmt(Q,0)+" J</strong> of heat and its internal energy rises by <strong>"+dU+" J</strong>. How much work did the gas do?",
+      "ΔU = Q − W  →  W = Q − ΔU",
+      val(W,"J",0),
+      [ dis(Q+dU,"J","The heat split two ways — work is what is left, not the sum.",0),
+        dis(dU,"J","That is ΔU, the part that stayed inside.",0),
+        dis(Q,"J","Some heat stayed inside as ΔU. Work is the rest.",0),
+        dis(-W,"J","The gas did the work, so W is positive here.",0),
+        dis(W/2,"J","W = Q − ΔU, the whole remainder.",0) ],
+      [ "Formula first: ΔU = Q − W, so W = Q − ΔU",
+        "W = "+fmt(Q,0)+" − "+dU,
+        "W = <strong>"+val(W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* adiabatic */
+    var W=pick([200,300,450,600,800]), by=Math.random()<0.5;
+    return makeQ("firstlaw",
+      by
+        ? "A gas in a perfectly insulated cylinder expands and does <strong>"+W+" J</strong> of work. No heat can get in or out. What is ΔU?"
+        : "A gas in a perfectly insulated cylinder is squeezed with <strong>"+W+" J</strong> of work done on it. No heat can get in or out. What is ΔU?",
+      "Adiabatic: Q = 0, so ΔU = −W",
+      val(by?-W:W,"J",0),
+      [ dis(by?W:-W,"J", by ? "Sign trap — the work energy came out of the gas, so ΔU drops." : "Sign trap — squeezing work goes into the gas, so ΔU rises.",0),
+        dis(0,"J","Q is zero, but work still moves energy. ΔU is not zero.",0),
+        dis(by?-2*W:2*W,"J","Only one "+W+" J moves. ΔU = −W, once.",0) ],
+      [ "Insulated means adiabatic: Q = 0.",
+        "ΔU = Q − W = 0 − ("+(by?W:"−"+W)+")",
+        "ΔU = <strong>"+val(by?-W:W,"J",0)+"</strong> — "+(by?"the gas cools as it works.":"the gas heats as it is squeezed.") ]);
+  },
+  function(){ /* rigid box */
+    var Q=pick([400,650,900,1200,1500]), add=Math.random()<0.7;
+    return makeQ("firstlaw",
+      add
+        ? "Gas in a <strong>rigid sealed box</strong> absorbs <strong>"+fmt(Q,0)+" J</strong> of heat. The walls cannot move. What is ΔU?"
+        : "Gas in a <strong>rigid sealed box</strong> loses <strong>"+fmt(Q,0)+" J</strong> of heat. The walls cannot move. What is ΔU?",
+      "Rigid box: W = 0, so ΔU = Q",
+      val(add?Q:-Q,"J",0),
+      [ dis(0,"J","Work is zero, but heat still changes the internal energy.",0),
+        dis(add?-Q:Q,"J","Wrong sign — check whether heat went in or out.",0),
+        dis(add?Q/2:-Q/2,"J","All of the heat stays as internal energy. Nothing leaves as work.",0) ],
+      [ "Rigid walls cannot move, so no work: W = 0.",
+        "ΔU = Q − 0",
+        "ΔU = <strong>"+val(add?Q:-Q,"J",0)+"</strong>" ]);
+  },
+  function(){ /* full cycle */
+    var H=pick([400,600,900,1200]), askWork=Math.random()<0.5;
+    if(askWork){
+      return makeQ("firstlaw",
+        "An engine runs one full cycle and ends exactly where it started. Over the cycle it takes in <strong>"+fmt(H,0)+" J</strong> more heat than it gives out. How much net work did it do?",
+        "Full cycle: ΔU = 0, so net work = net heat in",
+        val(H,"J",0),
+        [ dis(0,"J","ΔU is zero over a cycle, but the net heat had to go somewhere — into work.",0),
+          dis(H*2,"J","Energy is conserved: net work equals net heat, once.",0),
+          dis(-H,"J","Net heat came in, so net work went out.",0) ],
+        [ "Full cycle: back to the start, so ΔU = 0.",
+          "ΔU = Q − W → 0 = "+fmt(H,0)+" − W",
+          "W = <strong>"+val(H,"J",0)+"</strong>" ]);
+    }
+    return makeQ("firstlaw",
+      "A gas goes through a full cycle — heated, expanded, cooled, squeezed — and ends <strong>exactly where it started</strong>. What is ΔU for the whole cycle?",
+      "Full cycle: ΔU = 0",
+      "0 J",
+      [ dis(H,"J","Internal energy depends only on the state. Same state, same U.",0),
+        dis(-H,"J","Heat and work moved, but U ended where it began.",0),
+        disT("It depends on the path taken","Q and W depend on the path. ΔU does not — start and end match, so ΔU = 0.") ],
+      [ "Internal energy depends only on the state of the gas.",
+        "A full cycle returns to the starting state.",
+        "ΔU = <strong>0 J</strong>, always, for any full cycle." ]);
+  },
+  function(){ /* process names */
+    var s = pick([
+      {clue:"the temperature stays constant the whole time", right:"Isothermal",
+       steps:["Iso = same, thermal = temperature.","<strong>Isothermal</strong> = constant temperature (ΔT = 0)."]},
+      {clue:"no heat enters or leaves at all", right:"Adiabatic",
+       steps:["Insulated, or too fast for heat to move: Q = 0.","That is <strong>adiabatic</strong>."]},
+      {clue:"the volume never changes — a rigid container", right:"Isochoric",
+       steps:["Iso = same, choric = volume. Rigid walls, so W = 0.","That is <strong>isochoric</strong>."]},
+      {clue:"the pressure stays constant, like a piston free to slide", right:"Isobaric",
+       steps:["Iso = same, baric = pressure (think barometer).","That is <strong>isobaric</strong>."]}
+    ]);
+    var names = ["Isothermal","Adiabatic","Isochoric","Isobaric"];
+    var meanings = {Isothermal:"constant temperature", Adiabatic:"no heat flow (Q = 0)",
+                    Isochoric:"constant volume", Isobaric:"constant pressure"};
+    return makeQ("firstlaw",
+      "A process where "+s.clue+" is called…",
+      "Isothermal T · isobaric P · isochoric V · adiabatic Q = 0",
+      s.right,
+      names.filter(function(x){ return x!==s.right; })
+           .map(function(x){ return disT(x, x+" means "+meanings[x]+"."); }),
+      s.steps);
+  }
+];
+
+/* ---------- 8 · Engines & Carnot ---------- */
+var CARNOT_K = [[400,300],[500,300],[500,200],[1000,300],[800,200],[600,200],[800,400],[1000,250]];
+GEN.engines = [
+  function(){ /* efficiency */
+    var Qin=pick([1000,2000,4000,5000,10000]), e=pick([20,25,30,40,60]);
+    var W=Qin*e/100;
+    return makeQ("engines",
+      "An engine takes in <strong>"+fmt(Qin,0)+" J</strong> of heat and does <strong>"+fmt(W,0)+" J</strong> of useful work. What is its efficiency?",
+      "Efficiency = work out ÷ heat in",
+      val(e,"%",0),
+      [ dis(100-e,"%","That is the wasted share. Efficiency counts the useful work.",0),
+        dis(Qin/W*100,"%","Upside down — and over 100% is impossible. Work out ÷ heat in.",0),
+        dis(e/100,"%","That is the decimal. A percent needs × 100.",2) ],
+      [ "Formula first: efficiency = work out ÷ heat in",
+        fmt(W,0)+" ÷ "+fmt(Qin,0)+" = "+fmt(e/100,2),
+        "× 100 = <strong>"+val(e,"%",0)+"</strong>" ]);
+  },
+  function(){ /* work out */
+    var Qin=pick([1000,2000,4000,5000,8000]), e=pick([20,25,30,40,50]);
+    var W=Qin*e/100;
+    return makeQ("engines",
+      "An engine is <strong>"+e+"% efficient</strong> and takes in <strong>"+fmt(Qin,0)+" J</strong> of heat. How much useful work does it do?",
+      "Work out = efficiency × heat in",
+      val(W,"J",0),
+      [ dis(Qin-W,"J","That is the waste heat. The work is the "+e+"% share.",0),
+        dis(Qin,"J","No engine turns all heat into work.",0),
+        dis(Qin/e,"J","Turn the percent into a decimal first: "+fmt(e/100,2)+" × "+fmt(Qin,0)+".",0),
+        dis(W/10,"J","Decimal slip — "+e+"% is "+fmt(e/100,2)+", not "+fmt(e/1000,3)+".",0),
+        dis(e,"J","That is the percent itself, not an amount of energy.",0) ],
+      [ "Formula first: work = efficiency × heat in",
+        "W = "+fmt(e/100,2)+" × "+fmt(Qin,0),
+        "W = <strong>"+val(W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* waste heat */
+    var Qin=pick([1000,2000,3000,5000]), e=pick([25,30,40,60]), W=Qin*e/100;
+    return makeQ("engines",
+      "An engine takes in <strong>"+fmt(Qin,0)+" J</strong> of heat and does <strong>"+fmt(W,0)+" J</strong> of work. How much heat is dumped as waste?",
+      "Heat in = work out + waste heat",
+      val(Qin-W,"J",0),
+      [ dis(W,"J","That is the work. Waste is what is left over.",0),
+        dis(Qin+W,"J","Energy splits, it does not grow. Subtract.",0),
+        dis(0,"J","Every engine dumps some waste heat — that is the second law.",0) ],
+      [ "Energy in = energy out: heat in = work + waste",
+        "Waste = "+fmt(Qin,0)+" − "+fmt(W,0),
+        "Waste = <strong>"+val(Qin-W,"J",0)+"</strong>" ]);
+  },
+  function(){ /* Carnot, kelvin */
+    var p=pick(CARNOT_K), Th=p[0], Tc=p[1], e=(1-Tc/Th)*100;
+    return makeQ("engines",
+      "An engine runs between a hot side at <strong>"+Th+" K</strong> and a cold side at <strong>"+Tc+" K</strong>. What is the best efficiency any engine could have here?",
+      "Carnot: η = 1 − T<sub>cold</sub>/T<sub>hot</sub>  (kelvin)",
+      val(e,"%",1),
+      [ dis(Tc/Th*100,"%","That is T<sub>cold</sub>/T<sub>hot</sub> by itself — the 1 − is still missing.",1),
+        dis((Th-Tc)/Tc*100,"%","Divide by T<sub>hot</sub>, not T<sub>cold</sub>.",0),
+        dis((Th-Tc)/10,"%","A temperature gap is not a percent. Use the ratio.",0),
+        dis(100,"%","100% would need a cold side at 0 K.",0),
+        dis(e/2,"%","η = 1 − T<sub>cold</sub>/T<sub>hot</sub>, the whole ratio at once.",1) ],
+      [ "Formula first: η = 1 − T<sub>cold</sub>/T<sub>hot</sub>, in kelvin",
+        "η = 1 − "+Tc+"/"+Th+" = 1 − "+fmt(Tc/Th,3),
+        "η = <strong>"+val(e,"%",1)+"</strong> at best" ]);
+  },
+  function(){ /* Carnot, °C trap */
+    var s=pick([{Ch:127,Cc:27},{Ch:227,Cc:27},{Ch:327,Cc:27},{Ch:527,Cc:27},{Ch:227,Cc:77}]);
+    var Th=s.Ch+273, Tc=s.Cc+273, e=(1-Tc/Th)*100, trap=(1-s.Cc/s.Ch)*100;
+    return makeQ("engines",
+      "An engine runs between <strong>"+s.Ch+" °C</strong> and <strong>"+s.Cc+" °C</strong>. What is its Carnot (maximum) efficiency? (use K = °C + 273)",
+      "Carnot: η = 1 − T<sub>cold</sub>/T<sub>hot</sub> — kelvin only",
+      val(e,"%",1),
+      [ dis(trap,"%","Celsius trap! Carnot only works in kelvin. Convert both temperatures first.",1),
+        dis(Tc/Th*100,"%","That is the ratio by itself — the 1 − is still missing.",1),
+        dis((Th-Tc)/Tc*100,"%","Divide by T<sub>hot</sub>, not T<sub>cold</sub>.",0),
+        dis(100,"%","100% would need a cold side at 0 K.",0),
+        dis(e/2,"%","η = 1 − T<sub>cold</sub>/T<sub>hot</sub>, the whole ratio at once.",1) ],
+      [ "Kelvin first: "+s.Ch+" °C = "+Th+" K and "+s.Cc+" °C = "+Tc+" K",
+        "Formula: η = 1 − "+Tc+"/"+Th,
+        "η = <strong>"+val(e,"%",1)+"</strong> — the Celsius shortcut gives a fantasy number." ]);
+  },
+  function(){ /* is it possible? */
+    var p=pick([[400,300],[500,300],[500,200],[1000,300]]), Th=p[0], Tc=p[1];
+    var max=Math.round((1-Tc/Th)*100);
+    var over=Math.random()<0.5;
+    var claim=over ? max+pick([10,15,20]) : max-pick([10,15]);
+    return makeQ("engines",
+      "An inventor claims an engine between <strong>"+Th+" K</strong> and <strong>"+Tc+" K</strong> is <strong>"+claim+"% efficient</strong>. Could that work, even in theory?",
+      "Carnot: η_max = 1 − T<sub>cold</sub>/T<sub>hot</sub>",
+      over ? "No — "+claim+"% is above the "+max+"% Carnot limit"
+           : "Yes — "+claim+"% is below the "+max+"% Carnot limit",
+      [ disT(over ? "Yes — "+claim+"% is below the "+max+"% Carnot limit"
+                  : "No — "+claim+"% is above the "+max+"% Carnot limit",
+             "Compare carefully: the limit here is "+max+"%, and the claim is "+claim+"%."),
+        disT("Yes — a clever enough engine can reach 100%","The second law says no. Carnot sets a hard ceiling below 100%."),
+        disT("No — engines cannot be efficient at all","Engines work fine — they just cannot beat the Carnot limit.") ],
+      [ "Formula first: η_max = 1 − "+Tc+"/"+Th+" = "+max+"%",
+        "The claim is "+claim+"%, which is "+(over?"above":"below")+" the limit.",
+        over ? "<strong>Impossible</strong>, no matter how clever the design."
+             : "<strong>Allowed in theory</strong> — real engines land below the limit." ]);
+  },
+  function(){ /* raising the limit */
+    var raiseHot=Math.random()<0.5;
+    return makeQ("engines",
+      "Which change <strong>raises</strong> an engine's Carnot (maximum) efficiency?",
+      "η = 1 − T<sub>cold</sub>/T<sub>hot</sub> — a bigger temperature gap helps",
+      raiseHot ? "Make the hot side hotter" : "Make the cold side colder",
+      [ disT(raiseHot ? "Make the hot side cooler" : "Make the cold side warmer",
+             "That shrinks the temperature gap, so the limit falls."),
+        disT(raiseHot ? "Make the cold side warmer" : "Make the hot side cooler",
+             "That shrinks the temperature gap too."),
+        disT("Make both sides the same temperature","No gap, no work — efficiency drops to zero.") ],
+      [ "Formula first: η = 1 − T<sub>cold</sub>/T<sub>hot</sub>",
+        "The limit grows when the temperature gap grows.",
+        "<strong>"+(raiseHot?"Hotter hot side":"Colder cold side")+"</strong> does that." ]);
+  }
+];
+
+/* ---------- 9 · States corner: radiation ---------- */
+GEN.states = [
+  function(){ /* T⁴ ratio */
+    var s=pick([
+      {word:"doubles", right:"16× as much", traps:[["2× as much","That is T to the first power. Radiation goes as T⁴."],
+        ["4× as much","That is T². Keep going: 2⁴."],
+        ["8× as much","That is T³. One more factor of 2."]], math:"2⁴ = 16"},
+      {word:"triples", right:"81× as much", traps:[["3× as much","That is T to the first power. Radiation goes as T⁴."],
+        ["9× as much","That is T². Keep going: 3⁴."],
+        ["27× as much","That is T³. One more factor of 3."]], math:"3⁴ = 81"},
+      {word:"is cut in half", right:"1/16 as much", traps:[["1/2 as much","That is T to the first power. Radiation goes as T⁴."],
+        ["1/4 as much","That is T². Keep going: (1/2)⁴."],
+        ["1/8 as much","That is T³. One more factor of 1/2."]], math:"(1/2)⁴ = 1/16"}
+    ]);
+    return makeQ("states",
+      "A blackbody's kelvin temperature <strong>"+s.word+"</strong>. Its surface area stays the same. How much power does it radiate now?",
+      "Stefan–Boltzmann: P = σAT⁴",
+      s.right,
+      s.traps.map(function(t){ return disT(t[0],t[1]); }),
+      [ "Formula first: P = σAT⁴ — temperature to the fourth power.",
+        "The temperature factor gets raised to the 4th: "+s.math+".",
+        "Power becomes <strong>"+s.right+"</strong>." ]);
+  },
+  function(){ /* area and temperature together */
+    var s=pick([
+      {q:"its area <strong>doubles</strong> and its kelvin temperature <strong>doubles</strong>",
+       right:"32× as much", math:"2 × 2⁴ = 2 × 16 = 32",
+       traps:[["16× as much","That counts the temperature but forgets the doubled area."],
+              ["4× as much","Temperature counts to the fourth power, not once."],
+              ["18× as much","Factors multiply, never add."]]},
+      {q:"its area <strong>triples</strong> and its kelvin temperature <strong>doubles</strong>",
+       right:"48× as much", math:"3 × 2⁴ = 3 × 16 = 48",
+       traps:[["16× as much","That forgets the tripled area."],
+              ["6× as much","Temperature counts to the fourth power, not once."],
+              ["19× as much","Factors multiply, never add."]]},
+      {q:"its area <strong>doubles</strong> and its kelvin temperature <strong>stays the same</strong>",
+       right:"2× as much", math:"2 × 1⁴ = 2",
+       traps:[["16× as much","The fourth power is on T, and T did not change."],
+              ["4× as much","Area counts once: double area, double power."],
+              ["The same","More surface radiates more, even at the same temperature."]]}
+    ]);
+    return makeQ("states",
+      "A blackbody changes: "+s.q+". How much power does it radiate now?",
+      "Stefan–Boltzmann: P = σAT⁴",
+      s.right,
+      s.traps.map(function(t){ return disT(t[0],t[1]); }),
+      [ "Formula first: P = σAT⁴",
+        "Area factor once, temperature factor to the 4th: "+s.math+".",
+        "Power becomes <strong>"+s.right+"</strong>." ]);
+  },
+  function(){ /* Stefan–Boltzmann number */
+    var s=pick([{T:100,T4:"1.0 × 10⁸",v:1e8},{T:200,T4:"1.6 × 10⁹",v:1.6e9},
+                {T:300,T4:"8.1 × 10⁹",v:8.1e9},{T:400,T4:"2.56 × 10¹⁰",v:2.56e10}]);
+    var A=pick([1,2]), P=5.67e-8*A*s.v;
+    return makeQ("states",
+      "A blackbody with area <strong>"+A+" m²</strong> is at <strong>"+s.T+" K</strong> (T⁴ = "+s.T4+"). How much power does it radiate? (σ = 5.67 × 10⁻⁸)",
+      "P = σAT⁴,  σ = 5.67 × 10⁻⁸",
+      val(P,"W",1),
+      [ dis(P*10,"W","Decimal slip — count the powers of ten in σ × T⁴.",1),
+        dis(P/10,"W","Decimal slip — count the powers of ten in σ × T⁴.",1),
+        dis(A>1 ? P/A : P*2,"W", A>1 ? "Dropped factor — the area still has to multiply in." : "Check each factor: σ, A, and T⁴, once each.",1) ],
+      [ "Formula first: P = σAT⁴",
+        "P = 5.67 × 10⁻⁸ × "+A+" × "+s.T4,
+        "P = <strong>"+val(P,"W",1)+"</strong>" ]);
+  },
+  function(){ /* emissivity */
+    var P0=pick([200,400,500,800,1000]), e=pick([0.25,0.5,0.8,0.9]);
+    var P=P0*e;
+    return makeQ("states",
+      "A perfect blackbody this size and temperature would radiate <strong>"+fmt(P0,0)+" W</strong>. A real surface has emissivity <strong>ε = "+fmt(e,2)+"</strong>. How much does it radiate?",
+      "Real surface: P = εσAT⁴",
+      val(P,"W",0),
+      [ dis(P0,"W","That is the perfect blackbody. Real surfaces radiate the ε share.",0),
+        dis(P0*(1-e),"W","That is the missing share. The surface radiates ε of the blackbody power.",0),
+        dis(P0/e,"W","Flipped — ε below 1 means less power, so multiply.",0),
+        dis(P/2,"W","ε applies once: ε × blackbody power.",0) ],
+      [ "Formula first: P = εσAT⁴",
+        "P = "+fmt(e,2)+" × "+fmt(P0,0),
+        "P = <strong>"+val(P,"W",0)+"</strong>" ]);
+  },
+  function(){ /* Celsius trap, T⁴ */
+    return makeQ("states",
+      "An object warms from <strong>100 °C</strong> to <strong>200 °C</strong>. A teammate says it now radiates 16× as much, because the temperature doubled. Right or wrong?",
+      "P = σAT⁴ — T in kelvin",
+      "Wrong — in kelvin it only went 373 K → 473 K",
+      [ disT("Right — double the temperature, 2⁴ = 16×","Celsius trap! The kelvin temperature did not double."),
+        disT("Wrong — it radiates 2× as much","Radiation goes as T⁴, and T must be kelvin either way."),
+        disT("Wrong — radiation does not depend on temperature","It depends on temperature to the fourth power — in kelvin.") ],
+      [ "Kelvin first: 100 °C = 373 K and 200 °C = 473 K.",
+        "473 is nowhere near double 373, so the 16× shortcut fails.",
+        "T⁴ ratios only work in <strong>kelvin</strong>." ]);
+  },
+  function(){ /* Wien ratio */
+    var s=pick([
+      {word:"doubles", right:"Half as long", math:"λ ∝ 1/T, so 2× the temperature means 1/2 the wavelength",
+       traps:[["Twice as long","Flipped! Hotter means shorter, bluer waves."],
+              ["The same","Temperature is exactly what sets the peak wavelength."],
+              ["One sixteenth as long","T⁴ is Stefan–Boltzmann. Wien is a plain inverse."]]},
+      {word:"triples", right:"One third as long", math:"λ ∝ 1/T, so 3× the temperature means 1/3 the wavelength",
+       traps:[["Three times as long","Flipped! Hotter means shorter, bluer waves."],
+              ["The same","Temperature is exactly what sets the peak wavelength."],
+              ["One ninth as long","Wien is a plain inverse, not squared."]]},
+      {word:"is cut in half", right:"Twice as long", math:"λ ∝ 1/T, so 1/2 the temperature means 2× the wavelength",
+       traps:[["Half as long","Flipped! Cooler means longer, redder waves."],
+              ["The same","Temperature is exactly what sets the peak wavelength."],
+              ["Sixteen times as long","T⁴ is Stefan–Boltzmann. Wien is a plain inverse."]]}
+    ]);
+    return makeQ("states",
+      "A star's kelvin temperature <strong>"+s.word+"</strong>. What happens to its peak wavelength — the color it shines brightest?",
+      "Wien: peak wavelength = constant ÷ T",
+      s.right,
+      s.traps.map(function(t){ return disT(t[0],t[1]); }),
+      [ "Formula first: λ = constant ÷ T — an inverse.",
+        s.math+".",
+        "Peak wavelength: <strong>"+s.right.toLowerCase()+"</strong>." ]);
+  },
+  function(){ /* Wien number */
+    var s=pick([
+      {T:2900, right:"1.0 × 10⁻⁶ m", traps:["1.0 × 10⁻⁵ m","1.0 × 10⁻⁷ m","2.9 × 10⁻⁶ m"]},
+      {T:5800, right:"5.0 × 10⁻⁷ m", traps:["5.0 × 10⁻⁶ m","5.0 × 10⁻⁸ m","1.0 × 10⁻⁶ m"]},
+      {T:1450, right:"2.0 × 10⁻⁶ m", traps:["2.0 × 10⁻⁵ m","2.0 × 10⁻⁷ m","5.0 × 10⁻⁷ m"]},
+      {T:290,  right:"1.0 × 10⁻⁵ m", traps:["1.0 × 10⁻⁶ m","1.0 × 10⁻⁴ m","2.9 × 10⁻⁵ m"]}
+    ]);
+    return makeQ("states",
+      "A blackbody is at <strong>"+fmt(s.T,0)+" K</strong>. What is its peak wavelength? (Wien constant ≈ 2.9 × 10⁻³ m·K)",
+      "Wien: λ = 2.9 × 10⁻³ ÷ T",
+      s.right,
+      s.traps.map(function(t,i){
+        return disT(t, i<2 ? "Powers-of-ten slip — 2.9 × 10⁻³ ÷ "+fmt(s.T,0)+", count carefully."
+                           : "Divide the constant by T; do not carry the 2.9 along unchanged.");
+      }),
+      [ "Formula first: λ = 2.9 × 10⁻³ ÷ T",
+        "λ = 2.9 × 10⁻³ ÷ "+fmt(s.T,0),
+        "λ = <strong>"+s.right+"</strong>" ]);
+  },
+  function(){ /* color direction */
+    var hotter=Math.random()<0.5;
+    return makeQ("states",
+      hotter
+        ? "A metal bar is heated until it glows, then heated much more. Which way does its peak color move?"
+        : "A star cools down over a very long time. Which way does its peak color move?",
+      "Wien: hotter → shorter wavelength → bluer",
+      hotter ? "Toward blue — shorter wavelengths" : "Toward red — longer wavelengths",
+      [ disT(hotter ? "Toward red — longer wavelengths" : "Toward blue — shorter wavelengths",
+             hotter ? "Flipped! Red-hot comes first; hotter still goes orange, then white-blue."
+                    : "Flipped! Cooling stretches the peak wavelength toward red."),
+        disT("The color never changes, only the brightness","Both change — Wien moves the peak, Stefan–Boltzmann sets the power."),
+        disT("Toward green, then it stops","The peak keeps sliding with temperature; it does not stop at green.") ],
+      [ "Formula first: λ = constant ÷ T.",
+        hotter ? "Bigger T, smaller λ." : "Smaller T, bigger λ.",
+        "The peak moves <strong>"+(hotter?"toward blue":"toward red")+"</strong>." ]);
+  }
+];
+
+/* ---------------- round building ---------------- */
+function buildRound(mode, count){
+  var catIds;
+  if(mode === "mixed"){
+    /* shuffled bags of categories 1–8, so a round spreads out
+       and the States corner only appears when picked directly */
+    var pool = CATS.slice(0,8).map(function(c){ return c.id; });
+    catIds = [];
+    while(catIds.length < count) catIds = catIds.concat(shuffle(pool));
+    catIds = catIds.slice(0, count);
+  } else {
+    catIds = [];
+    for(var i=0;i<count;i++) catIds.push(mode);
+  }
+  var bags = {}, seen = {}, questions = [];
+  catIds.forEach(function(id){
+    var q = null;
+    for(var attempt=0; attempt<60 && !q; attempt++){
+      if(!bags[id] || !bags[id].length) bags[id] = shuffle(GEN[id].map(function(_,i){ return i; }));
+      var typeIdx = bags[id].pop();
+      try{
+        var cand = GEN[id][typeIdx]();
+        if(seen[cand.prompt] && attempt < 40) continue; /* fresh numbers, no repeats */
+        q = cand;
+      }catch(e){ /* unclean draw — try another */ }
+    }
+    if(!q) q = GEN[id][0]();
+    seen[q.prompt] = true;
+    questions.push(q);
+  });
+  return questions;
+}
+
+/* ---------------- saved scores ---------------- */
+var STORE_KEY = "thermo-formula-trainer-v1";
+function blankStat(){ return {answered:0, correct:0, rounds:0, best:null}; }
+function loadStats(){
+  var s = {cats:{}, mixed:blankStat()};
+  CATS.forEach(function(c){ s.cats[c.id] = blankStat(); });
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      var saved = JSON.parse(raw);
+      CATS.forEach(function(c){
+        if(saved.cats && saved.cats[c.id]) s.cats[c.id] = Object.assign(blankStat(), saved.cats[c.id]);
+      });
+      if(saved.mixed) s.mixed = Object.assign(blankStat(), saved.mixed);
+    }
+  }catch(e){ /* storage unavailable — play without saving */ }
+  return s;
+}
+function saveStats(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(stats)); }catch(e){}
+}
+var stats = loadStats();
+
+function recordText(st){
+  if(!st.answered) return '<span class="none">Not played yet</span>';
+  var acc = Math.round(st.correct/st.answered*100);
+  var parts = [];
+  if(st.best !== null) parts.push("Best <b>"+st.best+"%</b>");
+  parts.push("Accuracy <b>"+acc+"%</b>");
+  parts.push(st.answered+" questions");
+  return parts.join(" · ");
+}
+
+/* ---------------- screens ---------------- */
+var app = document.getElementById("app");
+var roundLength = 10;
+var session = null;
+var resetArmed = false;
+
+var THERMO_SVG =
+  '<svg width="86" height="168" viewBox="0 0 86 168" role="img" aria-label="A thermometer">' +
+    '<rect x="34" y="6" width="18" height="118" rx="9" fill="var(--card)" stroke="var(--line)" stroke-width="2.5"/>' +
+    '<rect x="39.5" y="52" width="7" height="70" rx="3.5" fill="var(--orange)"/>' +
+    '<circle cx="43" cy="140" r="22" fill="var(--card)" stroke="var(--line)" stroke-width="2.5"/>' +
+    '<circle cx="43" cy="140" r="15.5" fill="var(--orange)"/>' +
+    '<g stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round">' +
+      '<path d="M58 22h10"/><path d="M58 44h7"/><path d="M58 66h10"/><path d="M58 88h7"/><path d="M58 110h10"/>' +
+    '</g>' +
+    '<g fill="var(--blue)"><circle cx="14" cy="40" r="4"/><circle cx="8" cy="74" r="3"/><circle cx="18" cy="104" r="3.5"/></g>' +
+  '</svg>';
+
+function renderHome(){
+  session = null;
+  var cards = CATS.map(function(c){
+    return '<button class="cat" data-cat="'+c.id+'" style="--accent:'+c.color+'">' +
+      '<span class="top"><span class="num">'+c.n+'</span>' +
+        (c.tag ? '<span class="tag">'+c.tag+'</span>' : '') + '</span>' +
+      '<h3>'+c.name+'</h3>' +
+      '<span class="desc">'+c.desc+'</span>' +
+      '<span class="formula-badge">'+c.badge+'</span>' +
+      '<span class="record">'+recordText(stats.cats[c.id])+'</span>' +
+    '</button>';
+  }).join("");
+
+  app.innerHTML =
+  '<main class="wrap">' +
+    '<section class="hero">' +
+      '<div><h1>Heat up your <span class="warm">formula skills</span></h1>' +
+      '<p>Fresh numbers every round, so you can replay forever. The wrong answers are the classic traps — dropped factors, mixed-up units, Celsius where kelvin belongs.</p></div>' +
+      '<div class="hero-art" aria-hidden="true">'+THERMO_SVG+'</div>' +
+    '</section>' +
+    '<div class="habits" aria-label="Good habits">' +
+      '<span><b>1</b>Formula first</span><span><b>2</b>Count the factors</span>' +
+      '<span><b>3</b>Match the units</span><span><b>4</b>Which way does it move?</span>' +
+    '</div>' +
+    '<div class="controls-row"><h2>Pick a workout</h2>' +
+      '<div class="length"><span class="label" id="len-label">Questions</span>' +
+      '<div class="segmented" role="group" aria-labelledby="len-label">' +
+        [5,10,20].map(function(n){
+          return '<button data-len="'+n+'" aria-pressed="'+(roundLength===n)+'">'+n+'</button>';
+        }).join("") +
+      '</div></div></div>' +
+    '<button class="mixed" data-cat="mixed">' +
+      '<span><span class="big">Mixed Workout</span>' +
+      '<span class="sub" style="display:block">All eight everyday categories, shuffled — like a real test.</span></span>' +
+      '<span class="stats">'+recordText(stats.mixed)+'</span>' +
+      '<span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
+    '</button>' +
+    '<div class="grid">'+cards+'</div>' +
+    '<div class="home-foot">' +
+      '<p>Best scores and accuracy are kept on this device. The radiation corner is States &amp; Nationals only — it never sneaks into a Mixed Workout.</p>' +
+      '<button class="ghost'+(resetArmed?' danger':'')+'" id="reset">'+(resetArmed?'Tap again to erase scores':'Reset scores')+'</button>' +
+    '</div>' +
+  '</main>';
+
+  app.querySelectorAll("[data-len]").forEach(function(b){
+    b.addEventListener("click", function(){
+      roundLength = Number(b.getAttribute("data-len"));
+      resetArmed = false;
+      renderHome();
+    });
+  });
+  app.querySelectorAll("[data-cat]").forEach(function(b){
+    b.addEventListener("click", function(){ startRound(b.getAttribute("data-cat")); });
+  });
+  document.getElementById("reset").addEventListener("click", function(){
+    if(!resetArmed){ resetArmed = true; renderHome(); return; }
+    resetArmed = false;
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    stats = loadStats();
+    renderHome();
+  });
+  window.scrollTo(0,0);
+}
+
+function startRound(mode){
+  session = {
+    mode: mode,
+    questions: buildRound(mode, roundLength),
+    i: 0, score: 0, streak: 0, bestStreak: 0,
+    answered: false, chosen: -1, hint: false,
+    results: []
+  };
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+
+function modeName(mode){ return mode==="mixed" ? "Mixed Workout" : catById(mode).name; }
+
+function renderQuiz(){
+  var s = session, q = s.questions[s.i], c = catById(q.cat);
+  var letters = ["A","B","C","D"];
+  var done = s.i + (s.answered ? 1 : 0);
+
+  var options = q.options.map(function(o, idx){
+    var cls = "opt", mark = "";
+    if(s.answered){
+      if(o.correct){ cls += " correct"; mark = '<span class="mark" aria-hidden="true">✓</span>'; }
+      else if(idx === s.chosen){ cls += " wrong"; mark = '<span class="mark" aria-hidden="true">✗</span>'; }
+      else cls += " dim";
+    }
+    return '<button class="'+cls+'" data-opt="'+idx+'"'+(s.answered?" disabled":"")+
+      ' aria-label="Choice '+letters[idx]+': '+o.t.replace(/<[^>]*>/g,"")+'">' +
+      '<span class="letter">'+letters[idx]+'</span><span>'+o.t+'</span>'+mark+'</button>';
+  }).join("");
+
+  var feedback = "";
+  if(s.answered){
+    var chosen = q.options[s.chosen], right = chosen.correct;
+    feedback =
+      '<section class="feedback '+(right?"good":"bad")+'" id="feedback" aria-live="polite">' +
+        '<h3>'+(right ? pick(["Correct!","Exactly right!","Nailed it!","Yes!"]) : "Not quite — here is the fix")+'</h3>' +
+        (!right && chosen.trap ? '<p class="trap">'+chosen.trap+'</p>' : '') +
+        '<ol>'+q.solution.map(function(l){ return '<li>'+l+'</li>'; }).join("")+'</ol>' +
+      '</section>' +
+      '<div class="next-row"><button class="primary" id="next">' +
+        (s.i+1 >= s.questions.length ? "See my results" : "Next question") +
+      '</button></div>';
+  }
+
+  app.innerHTML =
+  '<main class="wrap narrow">' +
+    '<div class="quiz-top">' +
+      '<button class="ghost" id="quit">← Home</button>' +
+      '<span class="where">'+modeName(s.mode)+'</span>' +
+      '<span class="count">Question '+(s.i+1)+' of '+s.questions.length+'</span>' +
+      '<div class="scoreboard">' +
+        '<span class="pill"><span class="k">Score</span> '+s.score+'</span>' +
+        '<span class="pill'+(s.streak>=3?' streak-on':'')+'"><span class="k">Streak</span> '+s.streak+'</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="thermo" role="progressbar" aria-valuemin="0" aria-valuemax="'+s.questions.length+'" aria-valuenow="'+done+'" aria-label="Round progress">' +
+      '<i style="width:'+(done/s.questions.length*100)+'%"></i></div>' +
+    '<section class="qcard">' +
+      '<div class="qcat">'+c.n+' · '+c.name+(c.tag?' · '+c.tag:'')+'</div>' +
+      '<p class="qtext">'+q.prompt+'</p>' +
+      (s.answered ? '' :
+        '<div class="hint-row"><button class="hint-btn" id="hint" aria-expanded="'+s.hint+'">' +
+          (s.hint ? "Hide formula" : "Show formula") + '</button>' +
+          (s.hint ? '<div class="hint-box">'+q.formula+'</div>' : '') +
+        '</div>') +
+      '<div class="options">'+options+'</div>' +
+      feedback +
+    '</section>' +
+  '</main>';
+
+  document.getElementById("quit").addEventListener("click", renderHome);
+  var hintBtn = document.getElementById("hint");
+  if(hintBtn) hintBtn.addEventListener("click", function(){ s.hint = !s.hint; renderQuiz(); });
+
+  app.querySelectorAll("[data-opt]").forEach(function(b){
+    b.addEventListener("click", function(){ answer(Number(b.getAttribute("data-opt"))); });
+  });
+
+  var next = document.getElementById("next");
+  if(next){
+    next.addEventListener("click", function(){
+      if(s.i+1 >= s.questions.length){ finishRound(); }
+      else { s.i++; s.answered=false; s.chosen=-1; s.hint=false; renderQuiz(); window.scrollTo(0,0); }
+    });
+    var fb = document.getElementById("feedback");
+    if(fb) fb.scrollIntoView({block:"nearest"});
+  }
+}
+
+function answer(idx){
+  var s = session;
+  if(s.answered) return;
+  var q = s.questions[s.i], chosen = q.options[idx];
+  s.answered = true; s.chosen = idx;
+  if(chosen.correct){
+    s.score++; s.streak++;
+    if(s.streak > s.bestStreak) s.bestStreak = s.streak;
+  } else {
+    s.streak = 0;
+  }
+  var correctText = q.options.filter(function(o){ return o.correct; })[0].t;
+  s.results.push({cat:q.cat, correct:chosen.correct, prompt:q.prompt,
+                  correctText:correctText, chosenText:chosen.t, solution:q.solution});
+
+  /* accuracy counts right away, per category, mixed rounds included */
+  var st = stats.cats[q.cat];
+  st.answered++; if(chosen.correct) st.correct++;
+  if(s.mode === "mixed"){ stats.mixed.answered++; if(chosen.correct) stats.mixed.correct++; }
+  saveStats();
+
+  renderQuiz();
+}
+
+function finishRound(){
+  var s = session;
+  var pct = Math.round(s.score / s.questions.length * 100);
+  var st = s.mode === "mixed" ? stats.mixed : stats.cats[s.mode];
+  var newBest = st.best === null || pct > st.best;
+  st.rounds++;
+  if(newBest) st.best = pct;
+  saveStats();
+  renderResults(pct, newBest && st.rounds > 1);
+  window.scrollTo(0,0);
+}
+
+function renderResults(pct, newBest){
+  var s = session;
+  var verdict = pct===100 ? "Perfect round — every trap dodged."
+    : pct>=80 ? "Strong work. The traps are losing."
+    : pct>=60 ? "Good progress — check the misses below."
+    : pct>=40 ? "The traps got a few. Read the fixes and go again."
+    : "Tough round. Slow down: formula first, count the factors.";
+
+  var rows = CATS.map(function(c){
+    var rs = s.results.filter(function(r){ return r.cat===c.id; });
+    if(!rs.length) return "";
+    var got = rs.filter(function(r){ return r.correct; }).length;
+    return '<div class="brow" style="--accent:'+c.color+'">' +
+      '<span class="name">'+c.n+' · '+c.name+'</span>' +
+      '<span class="frac">'+got+' / '+rs.length+'</span>' +
+      '<span class="bar"><i style="width:'+(got/rs.length*100)+'%"></i></span></div>';
+  }).join("");
+
+  var misses = s.results.filter(function(r){ return !r.correct; });
+  var missHtml = misses.length ?
+    '<section class="misses"><h2>Worth another look</h2>' +
+    '<p class="sub">The '+misses.length+(misses.length===1?' question':' questions')+' that got away, with the working.</p>' +
+    misses.map(function(r){
+      return '<div class="miss"><p class="q">'+r.prompt+'</p>' +
+        '<p class="a">You picked <span class="yours">'+r.chosenText+'</span> · Answer: <span class="right">'+r.correctText+'</span></p>' +
+        '<ol class="steps">'+r.solution.map(function(l){ return '<li>'+l+'</li>'; }).join("")+'</ol></div>';
+    }).join("") + '</section>'
+    : '<section class="misses"><h2>Nothing to review</h2><p class="sub">Clean round. Try a longer one, or a Mixed Workout.</p></section>';
+
+  app.innerHTML =
+  '<main class="wrap narrow">' +
+    '<section class="result-card">' +
+      '<div class="mode">'+modeName(s.mode)+' · '+s.questions.length+' questions</div>' +
+      '<div class="big-score">'+s.score+'<span class="of"> / '+s.questions.length+'</span></div>' +
+      '<p class="verdict">'+verdict+'</p>' +
+      '<p class="result-meta">'+pct+'% · best streak '+s.bestStreak+'</p>' +
+      (newBest ? '<div><span class="new-best">New best score for this workout</span></div>' : '') +
+      '<div class="breakdown">'+rows+'</div>' +
+      '<div class="result-actions">' +
+        '<button class="primary" id="again">Play again — new numbers</button>' +
+        '<button class="secondary" id="home">Pick another workout</button>' +
+      '</div>' +
+    '</section>' + missHtml +
+  '</main>';
+
+  document.getElementById("again").addEventListener("click", function(){ startRound(s.mode); });
+  document.getElementById("home").addEventListener("click", renderHome);
+}
+
+renderHome();
+</script>
+</body>
+</html>
