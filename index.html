@@ -2686,5 +2686,181 @@ function renderVictory(){
   renderHome();
 })();
 </script>
+<script>
+/* ===== Team Sync (Firebase Firestore REST) =====
+   Profiles sync across devices through a shared team room code.
+   Local storage stays the offline fallback; cloud merges by max XP. */
+(function(){
+  var FB_KEY = "AIzaSyB2Cdud4AVZx3D9DhjC-rH0RazAycbmTag";
+  var FB_BASE = "https://firestore.googleapis.com/v1/projects/thermodynamics-formula-trainer/databases/(default)/documents";
+  var ROOM_KEY = "thermo-team-room";
+  var room = null, status = "local", pushTimer = null, pulling = false;
+  try{ room = localStorage.getItem(ROOM_KEY) || null; }catch(e){}
+  var m = /[?&]room=([A-Za-z0-9-]+)/.exec(window.location.search || "");
+  if(m){ room = m[1].toUpperCase(); try{ localStorage.setItem(ROOM_KEY, room); }catch(e){} }
+
+  function setStatus(s){ status = s; var el = document.getElementById("sync-status"); if(el) el.textContent = statusText(); }
+  function statusText(){
+    if(!room) return "Not joined — progress stays on this device";
+    if(status === "synced") return "Synced ✓ room " + room;
+    if(status === "syncing") return "Syncing… room " + room;
+    if(status === "offline") return "Offline — saved on this device, will sync later";
+    return "Room " + room;
+  }
+  function statToFields(st){
+    var f = {answered:{integerValue:String(st.answered|0)},
+             correct:{integerValue:String(st.correct|0)},
+             rounds:{integerValue:String(st.rounds|0)}};
+    if(st.best != null) f.best = {integerValue:String(st.best|0)};
+    return {mapValue:{fields:f}};
+  }
+  function profileToDoc(p){
+    var bs = {};
+    CATS.forEach(function(c){ bs[c.id] = statToFields(p.stats.cats[c.id]); });
+    bs.mixed = statToFields(p.stats.mixed);
+    return {fields:{
+      name:{stringValue:p.name}, xp:{integerValue:String(p.xp|0)},
+      wins:{integerValue:String(p.wins|0)}, losses:{integerValue:String(p.losses|0)},
+      color:{stringValue:p.color || "auto"},
+      bestScores:{mapValue:{fields:bs}},
+      updatedAt:{stringValue:new Date().toISOString()}
+    }};
+  }
+  function intOf(v){ return v && v.integerValue != null ? parseInt(v.integerValue,10) || 0 : 0; }
+  function mergeStat(local, fields){
+    if(!fields) return;
+    local.answered = Math.max(local.answered, intOf(fields.answered));
+    local.correct  = Math.max(local.correct,  intOf(fields.correct));
+    local.rounds   = Math.max(local.rounds,   intOf(fields.rounds));
+    if(fields.best) local.best = Math.max(local.best || 0, intOf(fields.best));
+  }
+  function mergeCloud(id, f){
+    var p = null;
+    data.profiles.forEach(function(q){ if(q.id === id) p = q; });
+    if(!p){ p = makeProfile(id, (f.name && f.name.stringValue) || "Player"); data.profiles.push(p); }
+    p.xp = Math.max(p.xp, intOf(f.xp));
+    p.wins = Math.max(p.wins, intOf(f.wins));
+    p.losses = Math.max(p.losses, intOf(f.losses));
+    if(f.name && f.name.stringValue) p.name = f.name.stringValue;
+    if(f.color && f.color.stringValue) p.color = f.color.stringValue;
+    var bs = f.bestScores && f.bestScores.mapValue && f.bestScores.mapValue.fields;
+    if(bs){
+      CATS.forEach(function(c){ if(bs[c.id]) mergeStat(p.stats.cats[c.id], bs[c.id].mapValue.fields); });
+      if(bs.mixed) mergeStat(p.stats.mixed, bs.mixed.mapValue.fields);
+    }
+    return p;
+  }
+  function pushAll(){
+    if(!room) return Promise.resolve();
+    setStatus("syncing");
+    var jobs = data.profiles.map(function(p){
+      var mask = ["name","xp","wins","losses","color","bestScores","updatedAt"]
+        .map(function(k){ return "updateMask.fieldPaths=" + k; }).join("&");
+      return fetch(FB_BASE + "/rooms/" + encodeURIComponent(room) + "/profiles/" +
+                   encodeURIComponent(p.id) + "?key=" + FB_KEY + "&" + mask,
+                   {method:"PATCH", headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify(profileToDoc(p))})
+        .then(function(r){ if(!r.ok) throw new Error(r.status); });
+    });
+    return Promise.all(jobs).then(function(){ setStatus("synced"); },
+                                  function(){ setStatus("offline"); });
+  }
+  function pull(){
+    if(!room || pulling) return Promise.resolve();
+    pulling = true; setStatus("syncing");
+    return fetch(FB_BASE + "/rooms/" + encodeURIComponent(room) + "/profiles?key=" + FB_KEY)
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        (j.documents || []).forEach(function(d){
+          mergeCloud(d.name.split("/").pop(), d.fields || {});
+        });
+        origSave();
+        pulling = false;
+        return pushAll(); /* push merged state back so both sides converge */
+      })
+      .catch(function(){ pulling = false; setStatus("offline"); });
+  }
+  function schedulePush(){
+    if(!room) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushAll, 800);
+  }
+
+  /* Hook saves: every local save also syncs (debounced). */
+  var origSave = saveStats;
+  saveStats = function(){ origSave(); schedulePush(); };
+
+  /* Team Sync panel injected at the top of the home screen. */
+  function panelHTML(){
+    var btn = "padding:8px 14px;border-radius:999px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer";
+    if(!room){
+      return '<section id="sync-panel" style="margin:14px 0;padding:14px 16px;border:1px dashed var(--line,#bbb);border-radius:16px">' +
+        '<b>Team Sync</b> <span id="sync-status" style="opacity:.75">' + statusText() + '</span>' +
+        '<p style="margin:8px 0">Join a team room so avatars and XP stay the same on every device — Rylee and William can see each other\'s evolutions from home.</p>' +
+        '<button id="sync-create" style="' + btn + '">Create team room</button> ' +
+        '<input id="sync-code" placeholder="Room code" style="padding:8px 10px;border-radius:999px;border:1px solid var(--line,#ccc);font:inherit;text-transform:uppercase" size="12"> ' +
+        '<button id="sync-join" style="' + btn + '">Join</button></section>';
+    }
+    return '<section id="sync-panel" style="margin:14px 0;padding:14px 16px;border:1px dashed var(--line,#bbb);border-radius:16px">' +
+      '<b>Team Sync</b> <span id="sync-status" style="opacity:.75">' + statusText() + '</span>' +
+      '<p style="margin:8px 0">Share the invite link with your teammate\'s family — opening it joins this room automatically.</p>' +
+      '<button id="sync-copy" style="' + btn + '">Copy invite link</button> ' +
+      '<button id="sync-refresh" style="' + btn + '">Refresh</button> ' +
+      '<button id="sync-leave" style="' + btn + '">Leave room</button></section>';
+  }
+  function bindPanel(){
+    var create = document.getElementById("sync-create");
+    if(create) create.addEventListener("click", function(){
+      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "B38-";
+      for(var i=0;i<4;i++) code += chars[Math.floor(Math.random()*chars.length)];
+      room = code; try{ localStorage.setItem(ROOM_KEY, room); }catch(e){}
+      renderHome(); pull();
+    });
+    var join = document.getElementById("sync-join");
+    if(join) join.addEventListener("click", function(){
+      var v = (document.getElementById("sync-code").value || "").trim().toUpperCase();
+      if(!v) return;
+      room = v; try{ localStorage.setItem(ROOM_KEY, room); }catch(e){}
+      renderHome(); pull();
+    });
+    var copy = document.getElementById("sync-copy");
+    if(copy) copy.addEventListener("click", function(){
+      var link = window.location.origin + window.location.pathname + "?room=" + room;
+      if(navigator.clipboard) navigator.clipboard.writeText(link);
+      copy.textContent = "Link copied ✓";
+      setTimeout(function(){ copy.textContent = "Copy invite link"; }, 2000);
+    });
+    var refresh = document.getElementById("sync-refresh");
+    if(refresh) refresh.addEventListener("click", function(){ pull().then(function(){ renderHome(); }); });
+    var leave = document.getElementById("sync-leave");
+    if(leave) leave.addEventListener("click", function(){
+      room = null; try{ localStorage.removeItem(ROOM_KEY); }catch(e){}
+      setStatus("local"); renderHome();
+    });
+  }
+  var origHome = renderHome;
+  renderHome = function(){
+    origHome();
+    var main = document.querySelector("main.wrap");
+    if(main && !document.getElementById("sync-panel")){
+      var hero = main.querySelector(".hero");
+      var div = document.createElement("div");
+      div.innerHTML = panelHTML();
+      if(hero && hero.nextSibling) main.insertBefore(div.firstChild, hero.nextSibling);
+      else main.insertBefore(div.firstChild, main.firstChild);
+      bindPanel();
+    }
+  };
+
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && room) pull().then(function(){
+      if(document.getElementById("sync-panel")) renderHome();
+    });
+  });
+
+  renderHome();
+  if(room) pull().then(function(){ renderHome(); });
+})();
+</script>
 </body>
 </html>
