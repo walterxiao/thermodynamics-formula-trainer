@@ -262,6 +262,117 @@
   .miss .a .yours{color:var(--bad);font-weight:700}
   .miss .steps{margin:10px 0 0;padding-left:22px;color:var(--muted);font-size:15.5px;display:flex;flex-direction:column;gap:3px}
 
+  /* ---------- avatars, profiles, battle ---------- */
+  .profile-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .profile-tabs .who{font-weight:800;color:var(--muted);font-size:15px;margin-right:2px}
+  .ptab{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 20px;font-weight:800;font-size:17px}
+  .ptab[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .ptab[aria-pressed="true"]{background:var(--orange);color:#1a1005;border-color:var(--orange)} }
+  .player-card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:22px 26px;margin:0 0 26px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+  .avatar-stage{flex:0 0 auto;width:196px;height:196px;border-radius:50%;background:var(--bg-2);
+    border:2px solid var(--line);display:grid;place-items:center;position:relative}
+  .avatar-stage .lvl-badge{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+    background:var(--orange);color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:4px 16px;white-space:nowrap}
+  @media (prefers-color-scheme: dark){ .avatar-stage .lvl-badge{color:#1a1005} }
+  .avatar-bounce{animation:bounce 2.4s ease-in-out infinite;line-height:0}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .player-info{flex:1 1 280px;min-width:260px}
+  .player-info h2{font-size:30px;margin:0;line-height:1.1}
+  .stage-name{color:var(--orange-dark);font-weight:800;font-size:18px;margin:2px 0 14px}
+  .xpbar{height:16px;border-radius:999px;background:var(--bg-2);border:1.5px solid var(--line);overflow:hidden}
+  .xpbar i{display:block;height:100%;background:var(--orange);border-radius:999px;transition:width .4s ease}
+  .xp-text{color:var(--muted);font-weight:700;font-size:14.5px;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+  .stat-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .stat{background:var(--bg-2);border:1.5px solid var(--line);border-radius:12px;padding:7px 14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .k{color:var(--muted);font-size:13px;letter-spacing:.05em;margin-right:6px}
+  .swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .swatches .k{color:var(--muted);font-weight:700;font-size:14px}
+  .swatch{width:34px;height:34px;min-height:34px;border-radius:50%;border:3px solid var(--line);padding:0}
+  .swatch[aria-pressed="true"]{border-color:var(--ink)}
+  .player-actions{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+  .fight-btn{background:var(--orange);color:#fff;border:0;border-radius:16px;padding:16px 28px;
+    font-size:20px;font-weight:800;min-height:60px}
+  .fight-btn:hover{background:var(--orange-dark)}
+  @media (prefers-color-scheme: dark){ .fight-btn{color:#1a1005} .fight-btn:hover{background:#f59a5f} }
+  .profile-editor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;
+    border-top:1.5px solid var(--line);padding-top:16px}
+  .profile-editor label{font-weight:800}
+  .profile-editor input,.link-input{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);
+    border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px}
+  .profile-editor input{flex:1 1 180px;max-width:280px}
+  .xp-chip{display:inline-block;background:var(--hint-bg);border:1.5px solid var(--hint-line);
+    border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px;margin:0 0 10px}
+  .level-up{background:var(--navy);color:var(--navy-ink);border-radius:16px;padding:16px 20px;
+    font-weight:800;font-size:19px;text-align:center;margin:0 0 14px;animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .result-avatar{display:flex;justify-content:center;margin:6px 0 2px}
+
+  .arena{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:18px}
+  .fighter{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:16px 14px 14px;text-align:center;position:relative;overflow:hidden}
+  .fighter.active{border-color:var(--orange)}
+  .fighter .fname{font-size:21px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+  .fighter .fstage{color:var(--muted);font-weight:700;font-size:13.5px;margin:2px 0 4px}
+  .fighter .favatar{display:flex;justify-content:center;position:relative;min-height:150px;align-items:center}
+  .fighter .flip svg{transform:scaleX(-1)}
+  .vs{align-self:center;width:54px;height:54px;border-radius:50%;background:var(--navy);color:var(--navy-ink);
+    display:grid;place-items:center;font-weight:800;font-size:18px}
+  .hpbar{height:18px;border-radius:999px;background:var(--bg-2);border:1.5px solid var(--line);overflow:hidden;margin-top:6px}
+  .hpbar i{display:block;height:100%;background:var(--good);border-radius:999px;transition:width .5s ease}
+  .hpbar.low i{background:var(--bad)}
+  .hp-text{font-weight:800;font-size:15px;margin-top:5px;font-variant-numeric:tabular-nums}
+  .hp-text .k{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
+  .turn-tag{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;
+    padding:3px 14px;font-weight:800;font-size:13.5px;margin-bottom:6px}
+  @media (prefers-color-scheme: dark){ .turn-tag{color:#1a1005} }
+  .turn-tag.wait{background:var(--bg-2);color:var(--muted)}
+  .dmg{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:800;
+    color:var(--bad);animation:floatdmg 1.1s ease forwards;pointer-events:none;white-space:nowrap;
+    text-shadow:0 2px 0 var(--card),0 -2px 0 var(--card),2px 0 0 var(--card),-2px 0 0 var(--card)}
+  .dmg.crit{color:var(--orange-dark);font-size:36px}
+  @keyframes floatdmg{0%{opacity:0;transform:translate(-50%,14px) scale(.8)}
+    25%{opacity:1;transform:translate(-50%,0) scale(1.1)}
+    100%{opacity:1;transform:translate(-50%,-16px) scale(1)}}
+  .lunge-r{animation:lungeR .6s ease}
+  .lunge-l{animation:lungeL .6s ease}
+  @keyframes lungeR{0%,100%{transform:translateX(0)}35%{transform:translateX(34px)}}
+  @keyframes lungeL{0%,100%{transform:translateX(0)}35%{transform:translateX(-34px)}}
+  .shake{animation:shake .55s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}
+    40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .battle-event{font-size:20px;font-weight:800;text-align:center;margin:0 0 6px}
+  .battle-sub{color:var(--muted);font-weight:700;text-align:center;margin:0 0 14px}
+  .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  .pick-card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;text-align:center}
+  .pick-card h3{margin:0 0 12px;font-size:17px;color:var(--muted)}
+  .pick-card .profile-tabs{justify-content:center}
+  .link-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .link-input{flex:1 1 260px;font-size:14px;font-weight:600}
+  .copied{color:var(--good);font-weight:800;margin-top:10px}
+  .center-card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:30px 28px;text-align:center}
+  .center-card h1{font-size:clamp(28px,5vw,38px);margin:0 0 8px;line-height:1.12}
+  .center-card p{color:var(--muted);font-weight:600;max-width:32em;margin:0 auto 8px}
+  @media (prefers-reduced-motion: reduce){
+    .avatar-bounce,.level-up,.dmg,.lunge-r,.lunge-l,.shake{animation:none}
+    .xpbar i,.hpbar i{transition:none}
+  }
+  @media (max-width:620px){
+    .player-card{gap:18px;padding:20px;justify-content:center;text-align:center}
+    .player-info{text-align:center}
+    .stat-row,.swatches{justify-content:center}
+    .player-actions{width:100%}
+    .arena{gap:6px}
+    .vs{width:40px;height:40px;font-size:15px}
+    .fighter{padding:12px 8px 10px;border-radius:18px}
+    .fighter .fname{font-size:17px}
+    .fighter .favatar{min-height:104px}
+    .fighter .favatar svg{width:104px;height:auto}
+    .dmg{font-size:24px}.dmg.crit{font-size:28px}
+    .pick-grid{grid-template-columns:1fr}
+  }
+
   @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:620px){
     .wrap{padding:16px 14px 36px}
@@ -1585,28 +1696,238 @@ function buildRound(mode, count){
   return questions;
 }
 
-/* ---------------- saved scores ---------------- */
+/* ---------------- profiles, avatars, saved scores ----------------
+   Two preset players (Rylee and William) plus any custom names.
+   Each profile keeps its own XP, wins/losses, and best scores in
+   localStorage on this device. Training XP makes the avatar
+   level up, evolve, and hit harder in Avatar Fight. */
 var STORE_KEY = "thermo-formula-trainer-v1";
+var DATA_KEY  = "thermo-formula-trainer-v2";
+var CHALLENGE_BASE = "https://walterxiao.github.io/thermodynamics-formula-trainer/";
+
 function blankStat(){ return {answered:0, correct:0, rounds:0, best:null}; }
-function loadStats(){
+function blankStats(){
   var s = {cats:{}, mixed:blankStat()};
   CATS.forEach(function(c){ s.cats[c.id] = blankStat(); });
-  try{
-    var raw = localStorage.getItem(STORE_KEY);
-    if(raw){
-      var saved = JSON.parse(raw);
-      CATS.forEach(function(c){
-        if(saved.cats && saved.cats[c.id]) s.cats[c.id] = Object.assign(blankStat(), saved.cats[c.id]);
-      });
-      if(saved.mixed) s.mixed = Object.assign(blankStat(), saved.mixed);
-    }
-  }catch(e){ /* storage unavailable — play without saving */ }
   return s;
 }
-function saveStats(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(stats)); }catch(e){}
+function cleanStats(saved){
+  var s = blankStats();
+  if(!saved) return s;
+  CATS.forEach(function(c){
+    if(saved.cats && saved.cats[c.id]) s.cats[c.id] = Object.assign(blankStat(), saved.cats[c.id]);
+  });
+  if(saved.mixed) s.mixed = Object.assign(blankStat(), saved.mixed);
+  return s;
 }
-var stats = loadStats();
+function makeProfile(id, name){
+  return {id:id, name:name, xp:0, wins:0, losses:0, color:"auto", stats:blankStats()};
+}
+function loadData(){
+  try{
+    var raw = localStorage.getItem(DATA_KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && d.profiles && d.profiles.length){
+        d.profiles = d.profiles.map(function(p){
+          var q = Object.assign(makeProfile(p.id, p.name || "Player"), p);
+          q.stats = cleanStats(p.stats);
+          q.xp = Math.max(0, Number(q.xp) || 0);
+          return q;
+        });
+        if(!d.profiles.some(function(p){ return p.id === d.selected; }))
+          d.selected = d.profiles[0].id;
+        return d;
+      }
+    }
+  }catch(e){ /* storage unavailable or unreadable — start fresh */ }
+  var data = {selected:"rylee",
+              profiles:[makeProfile("rylee","Rylee"), makeProfile("william","William")]};
+  /* Carry over scores from the pre-avatar version: they become
+     Rylee's records, and past correct answers count as XP. */
+  try{
+    var old = localStorage.getItem(STORE_KEY);
+    if(old){
+      var st = cleanStats(JSON.parse(old));
+      data.profiles[0].stats = st;
+      var correct = 0;
+      CATS.forEach(function(c){ correct += st.cats[c.id].correct; });
+      data.profiles[0].xp = correct * 10;
+    }
+  }catch(e){}
+  return data;
+}
+var data = loadData();
+function profileById(id){
+  for(var i=0;i<data.profiles.length;i++) if(data.profiles[i].id===id) return data.profiles[i];
+  return data.profiles[0];
+}
+function currentProfile(){ return profileById(data.selected); }
+var stats = currentProfile().stats; /* quiz code writes through this */
+function saveStats(){
+  try{ localStorage.setItem(DATA_KEY, JSON.stringify(data)); }catch(e){}
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+                  .replace(/"/g,"&quot;");
+}
+
+/* Levels: cumulative XP to reach each level. Level 2 lands inside
+   one good short round; later levels take real training. */
+var LEVEL_XP = [0,0,60,150,280,450,670,950,1300,1750,2300,2950,3700,4600,5650,6850,8200,9700,11400,13300,15400];
+function levelFromXP(xp){
+  var l = 1;
+  while(l+1 < LEVEL_XP.length && xp >= LEVEL_XP[l+1]) l++;
+  return l;
+}
+function xpProgress(xp){
+  var l = levelFromXP(xp);
+  if(l+1 >= LEVEL_XP.length) return {level:l, into:xp-LEVEL_XP[l], need:0, pct:100};
+  var into = xp - LEVEL_XP[l], need = LEVEL_XP[l+1] - LEVEL_XP[l];
+  return {level:l, into:into, need:need, pct:Math.min(100, Math.round(into/need*100))};
+}
+function statsForLevel(l){
+  return {hp:100 + (l-1)*10, atk:10 + (l-1)*2, def:2 + (l-1)};
+}
+function addXP(profile, amount){
+  var before = levelFromXP(profile.xp);
+  profile.xp += amount;
+  saveStats();
+  return {before:before, after:levelFromXP(profile.xp)};
+}
+
+/* Evolution stages and the heating-up palette */
+var PALETTES = {
+  frost:{label:"Frost",     body:"#5db9e8", dark:"#1479c9", belly:"#dff3ff", accent:"#2f6fb3", flame:"#9fd8f5"},
+  teal: {label:"Teal",      body:"#2bb3a3", dark:"#087568", belly:"#d7f5ef", accent:"#0b6e63", flame:"#7fe3d2"},
+  leaf: {label:"Leaf",      body:"#58b368", dark:"#2d7d32", belly:"#e0f3e2", accent:"#27662b", flame:"#a5dd9b"},
+  ember:{label:"Ember",     body:"#f28c3c", dark:"#c2521b", belly:"#ffe7cf", accent:"#a8430f", flame:"#ffb703"},
+  magma:{label:"Magma",     body:"#e0524d", dark:"#a11f1a", belly:"#ffdcd2", accent:"#7c1512", flame:"#f28c3c"},
+  solar:{label:"White-hot", body:"#ffe3a3", dark:"#e06426", belly:"#fff8e6", accent:"#b84a14", flame:"#ffb703"}
+};
+var PALETTE_UNLOCK = [["frost",1],["teal",2],["leaf",3],["ember",5],["magma",8],["solar",12]];
+function stageForLevel(l){
+  if(l >= 12) return {name:"Solar Dragon", next:null};
+  if(l >= 8)  return {name:"Magma Dragon", next:{level:12, name:"Solar Dragon"}};
+  if(l >= 5)  return {name:"Flame Fox",    next:{level:8,  name:"Magma Dragon"}};
+  if(l >= 3)  return {name:"Ember Sprite", next:{level:5,  name:"Flame Fox"}};
+  return             {name:"Frost Blob",   next:{level:3,  name:"Ember Sprite"}};
+}
+function autoPalette(l){
+  var key = "frost";
+  PALETTE_UNLOCK.forEach(function(u){ if(l >= u[1]) key = u[0]; });
+  return key;
+}
+function paletteFor(level, color){
+  var unlocked = PALETTE_UNLOCK.some(function(u){ return u[0]===color && level>=u[1]; });
+  return PALETTES[unlocked ? color : autoPalette(level)];
+}
+
+/* The heat spirit, drawn fresh at every level: it grows, heats up,
+   and unlocks a flame tuft (3), fox ears and tail (5), wings and
+   horns (8), then a crown and aura (12). Solid colors only, so any
+   number of avatars can share a page. */
+function avatarSVG(level, color, size, label){
+  var p = paletteFor(level, color);
+  var s = 0.86 + Math.min(level,12)*0.016;
+  var g = "";
+  if(level >= 12) /* white-hot aura */
+    g += '<circle cx="110" cy="108" r="92" fill="'+p.flame+'" opacity=".28"/>' +
+         '<circle cx="110" cy="108" r="78" fill="'+p.flame+'" opacity=".3"/>';
+  if(level >= 5) /* flames licking up behind the body */
+    g += '<g fill="'+p.flame+'">' +
+      '<path d="M42 168 C26 138 40 118 34 92 C52 108 56 128 56 150 C56 162 50 170 42 168Z"/>' +
+      '<path d="M178 168 C194 138 180 118 186 92 C168 108 164 128 164 150 C164 162 170 170 178 168Z"/></g>';
+  if(level >= 8) /* dragon wings */
+    g += '<g fill="'+p.dark+'">' +
+      '<path d="M64 96 C30 84 12 58 14 26 C30 40 40 42 44 30 C56 48 66 52 72 44 C74 66 72 84 64 96Z"/>' +
+      '<path d="M156 96 C190 84 208 58 206 26 C190 40 180 42 176 30 C164 48 154 52 148 44 C146 66 148 84 156 96Z"/></g>';
+  if(level >= 5 && level < 8) /* fox tail with a flame tip */
+    g += '<path d="M160 158 C196 150 202 116 188 96 C176 122 160 128 148 132 C146 146 150 156 160 158Z" fill="'+p.dark+'"/>' +
+         '<path d="M188 96 C182 82 190 72 188 58 C200 72 202 88 196 102 C193 107 188 104 188 96Z" fill="'+p.flame+'"/>';
+  if(level >= 5 && level < 8) /* fox ears */
+    g += '<g fill="'+p.body+'"><path d="M66 62 L58 18 L94 40Z"/><path d="M154 62 L162 18 L126 40Z"/></g>' +
+         '<g fill="'+p.belly+'"><path d="M70 54 L66 30 L86 42Z"/><path d="M150 54 L154 30 L134 42Z"/></g>';
+  if(level >= 8) /* dragon horns */
+    g += '<g fill="'+p.belly+'" stroke="'+p.dark+'" stroke-width="2">' +
+      '<path d="M72 52 C58 40 54 24 60 8 C72 20 80 32 82 46Z"/>' +
+      '<path d="M148 52 C162 40 166 24 160 8 C148 20 140 32 138 46Z"/></g>';
+  if(level >= 3 && level < 5) /* little horns */
+    g += '<g fill="'+p.dark+'"><path d="M74 54 C66 44 64 34 68 24 C78 32 82 42 82 50Z"/>' +
+         '<path d="M146 54 C154 44 156 34 152 24 C142 32 138 42 138 50Z"/></g>';
+  /* feet, arms, body */
+  g += '<ellipse cx="82" cy="182" rx="17" ry="9" fill="'+p.dark+'"/>' +
+       '<ellipse cx="138" cy="182" rx="17" ry="9" fill="'+p.dark+'"/>' +
+       '<ellipse cx="50" cy="126" rx="11" ry="20" fill="'+p.body+'" transform="rotate(24 50 126)"/>' +
+       '<ellipse cx="170" cy="126" rx="11" ry="20" fill="'+p.body+'" transform="rotate(-24 170 126)"/>' +
+       '<path d="M110 40 C148 40 168 72 168 112 C168 154 144 182 110 182 C76 182 52 154 52 112 C52 72 72 40 110 40Z" fill="'+p.body+'"/>' +
+       '<ellipse cx="110" cy="144" rx="34" ry="32" fill="'+p.belly+'"/>';
+  if(level >= 3) /* flame tuft */
+    g += '<path d="M110 44 C98 32 102 20 96 8 C108 16 112 24 112 32 C116 24 116 16 124 8 C128 24 122 38 110 44Z" fill="'+p.flame+'"/>';
+  if(level >= 12) /* crown */
+    g += '<g fill="#ffb703" stroke="#b84a14" stroke-width="2" stroke-linejoin="round">' +
+         '<path d="M84 34 L84 12 L98 24 L110 6 L122 24 L136 12 L136 34Z"/></g>' +
+         '<circle cx="110" cy="27" r="4.5" fill="#e0524d"/>';
+  /* face */
+  g += '<circle cx="88" cy="98" r="13" fill="#ffffff"/><circle cx="132" cy="98" r="13" fill="#ffffff"/>' +
+       '<circle cx="90" cy="100" r="7" fill="#16324f"/><circle cx="134" cy="100" r="7" fill="#16324f"/>' +
+       '<circle cx="93" cy="96" r="2.6" fill="#ffffff"/><circle cx="137" cy="96" r="2.6" fill="#ffffff"/>' +
+       '<circle cx="70" cy="118" r="7" fill="'+p.flame+'" opacity=".75"/>' +
+       '<circle cx="150" cy="118" r="7" fill="'+p.flame+'" opacity=".75"/>';
+  g += level >= 8
+    ? '<path d="M96 122 C102 132 118 132 124 122 C118 128 102 128 96 122Z" fill="#16324f"/>' +
+      '<path d="M102 126 L106 126 L104 133Z" fill="#ffffff"/><path d="M114 126 L118 126 L116 133Z" fill="#ffffff"/>'
+    : '<path d="M98 120 C104 129 116 129 122 120" fill="none" stroke="#16324f" stroke-width="4" stroke-linecap="round"/>';
+  return '<svg width="'+size+'" height="'+Math.round(size*200/220)+'" viewBox="0 0 220 200" role="img" aria-label="'+esc(label||"Avatar")+'">' +
+    '<g transform="translate(110 104) scale('+s.toFixed(3)+') translate(-110 -104)">'+g+'</g></svg>';
+}
+
+/* Battle math. Damage comes mostly from answering right — ATK is a
+   multiplier, not a gate — so a new avatar that answers well can
+   beat a somewhat stronger one, while a much higher level still
+   feels noticeably stronger. */
+function attackDamage(attacker, defender, seconds, streak, rand){
+  rand = rand || Math.random;
+  var speed = seconds <= 8 ? 6 : (seconds <= 16 ? 3 : 0);
+  var crit = rand() < Math.min(0.35, 0.10 + streak*0.05);
+  var dmg = 14 + attacker.atk*0.6 + rand()*6 + speed - defender.def*0.5;
+  if(crit) dmg *= 1.6;
+  return {dmg:Math.max(8, Math.round(dmg)), crit:crit, speed:speed};
+}
+function counterDamage(attacker, defender, rand){ /* small hit after a miss, duel */
+  rand = rand || Math.random;
+  return Math.max(4, Math.round(6 + attacker.atk*0.3 + rand()*4 - defender.def*0.4));
+}
+function autoDamage(attacker, defender, playerWasRight, rand){ /* challenge avatar */
+  rand = rand || Math.random;
+  var base = playerWasRight ? 6 + attacker.atk*0.35 : 12 + attacker.atk*0.6;
+  return Math.max(4, Math.round(base + rand()*5 - defender.def*0.4));
+}
+
+/* Challenge links: the avatar rides in the URL hash, so it works on
+   plain static hosting with no server. Stats are re-derived from
+   the level on arrival, so a tampered link cannot invent power. */
+function encodeChallenge(profile){
+  var l = levelFromXP(profile.xp), st = statsForLevel(l);
+  var payload = {v:1, n:profile.name, l:l, c:profile.color,
+                 stage:stageForLevel(l).name, hp:st.hp, atk:st.atk, def:st.def,
+                 w:profile.wins};
+  var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  return b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeChallenge(code){
+  try{
+    var b64 = code.replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length % 4) b64 += "=";
+    var p = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if(!p || !p.n) return null;
+    var l = Math.max(1, Math.min(LEVEL_XP.length-1, Math.round(Number(p.l)) || 1));
+    return {name:String(p.n).slice(0,24), level:l,
+            color:PALETTES[p.c] ? p.c : "auto", wins:Math.max(0, Number(p.w)||0)};
+  }catch(e){ return null; }
+}
+function challengeURL(profile){ return CHALLENGE_BASE + "#challenge=" + encodeChallenge(profile); }
+
 
 function recordText(st){
   if(!st.answered) return '<span class="none">Not played yet</span>';
@@ -1653,9 +1974,9 @@ function renderHome(){
   '<main class="wrap">' +
     '<section class="hero">' +
       '<div><h1>Heat up your <span class="warm">formula skills</span></h1>' +
-      '<p>Fresh numbers every round, so you can replay forever. The wrong answers are the classic traps — dropped factors, mixed-up units, Celsius where kelvin belongs.</p></div>' +
+      '<p>Fresh numbers every round, so you can replay forever. Correct answers earn XP, XP evolves your heat spirit, and a stronger avatar wins Avatar Fights. Watch out: the wrong answers are the classic traps.</p></div>' +
       '<div class="hero-art" aria-hidden="true">'+THERMO_SVG+'</div>' +
-    '</section>' +
+    '</section>' + playerCardHTML() +
     '<div class="habits" aria-label="Good habits">' +
       '<span><b>1</b>Formula first</span><span><b>2</b>Count the factors</span>' +
       '<span><b>3</b>Match the units</span><span><b>4</b>Which way does it move?</span>' +
@@ -1675,11 +1996,12 @@ function renderHome(){
     '</button>' +
     '<div class="grid">'+cards+'</div>' +
     '<div class="home-foot">' +
-      '<p>Best scores and accuracy are kept on this device. The radiation corner is States &amp; Nationals only — it never sneaks into a Mixed Workout.</p>' +
-      '<button class="ghost'+(resetArmed?' danger':'')+'" id="reset">'+(resetArmed?'Tap again to erase scores':'Reset scores')+'</button>' +
+      '<p>Players, XP, fight records, and best scores are kept on this device. The radiation corner is States &amp; Nationals only — it never sneaks into a Mixed Workout.</p>' +
+      '<button class="ghost'+(resetArmed?' danger':'')+'" id="reset">'+(resetArmed?'Tap again to reset this player':'Reset this player')+'</button>' +
     '</div>' +
   '</main>';
 
+  bindPlayerCard();
   app.querySelectorAll("[data-len]").forEach(function(b){
     b.addEventListener("click", function(){
       roundLength = Number(b.getAttribute("data-len"));
@@ -1693,8 +2015,9 @@ function renderHome(){
   document.getElementById("reset").addEventListener("click", function(){
     if(!resetArmed){ resetArmed = true; renderHome(); return; }
     resetArmed = false;
-    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-    stats = loadStats();
+    var p = currentProfile();
+    p.stats = blankStats(); p.xp = 0; p.wins = 0; p.losses = 0; p.color = "auto";
+    stats = p.stats; saveStats();
     renderHome();
   });
   window.scrollTo(0,0);
@@ -1706,6 +2029,7 @@ function startRound(mode){
     questions: buildRound(mode, roundLength),
     i: 0, score: 0, streak: 0, bestStreak: 0,
     answered: false, chosen: -1, hint: false,
+    xpGained: 0, lastXp: 0, lastLevelUp: 0, leveledTo: 0, completionBonus: 0,
     results: []
   };
   renderQuiz();
@@ -1737,6 +2061,8 @@ function renderQuiz(){
     feedback =
       '<section class="feedback '+(right?"good":"bad")+'" id="feedback" aria-live="polite">' +
         '<h3>'+(right ? pick(["Correct!","Exactly right!","Nailed it!","Yes!"]) : "Not quite — here is the fix")+'</h3>' +
+        (s.lastLevelUp ? '<div class="level-up">Level '+s.lastLevelUp+'! Your '+stageForLevel(s.lastLevelUp).name+' just got stronger.</div>' : '') +
+        (right && s.lastXp ? '<div><span class="xp-chip">+'+s.lastXp+' XP'+(s.streak>=2?' · streak bonus':'')+'</span></div>' : '') +
         (!right && chosen.trap ? '<p class="trap">'+chosen.trap+'</p>' : '') +
         '<ol>'+q.solution.map(function(l){ return '<li>'+l+'</li>'; }).join("")+'</ol>' +
       '</section>' +
@@ -1801,6 +2127,13 @@ function answer(idx){
   } else {
     s.streak = 0;
   }
+  s.lastXp = 0; s.lastLevelUp = 0;
+  if(chosen.correct){
+    s.lastXp = 10 + Math.min((s.streak-1)*2, 10);
+    s.xpGained += s.lastXp;
+    var lv = addXP(currentProfile(), s.lastXp);
+    if(lv.after > lv.before){ s.lastLevelUp = lv.after; s.leveledTo = lv.after; }
+  }
   var correctText = q.options.filter(function(o){ return o.correct; })[0].t;
   s.results.push({cat:q.cat, correct:chosen.correct, prompt:q.prompt,
                   correctText:correctText, chosenText:chosen.t, solution:q.solution});
@@ -1821,6 +2154,10 @@ function finishRound(){
   var newBest = st.best === null || pct > st.best;
   st.rounds++;
   if(newBest) st.best = pct;
+  s.completionBonus = 20 + (pct===100 ? 15 : 0);
+  s.xpGained += s.completionBonus;
+  var lv = addXP(currentProfile(), s.completionBonus);
+  if(lv.after > lv.before) s.leveledTo = lv.after;
   saveStats();
   renderResults(pct, newBest && st.rounds > 1);
   window.scrollTo(0,0);
@@ -1855,6 +2192,15 @@ function renderResults(pct, newBest){
     }).join("") + '</section>'
     : '<section class="misses"><h2>Nothing to review</h2><p class="sub">Clean round. Try a longer one, or a Mixed Workout.</p></section>';
 
+  var player = currentProfile(), prog = xpProgress(player.xp);
+  var xpHtml =
+    '<div class="result-avatar"><div class="avatar-bounce">'+
+      avatarSVG(prog.level, player.color, 140, player.name+"'s avatar")+'</div></div>' +
+    (s.leveledTo ? '<div class="level-up">Level '+s.leveledTo+'! '+esc(player.name)+'\'s '+stageForLevel(s.leveledTo).name+' evolved stronger.</div>' : '') +
+    '<div><span class="xp-chip">+'+s.xpGained+' XP this round · includes +'+s.completionBonus+' finish bonus</span></div>' +
+    '<div class="xpbar" style="max-width:380px;margin:8px auto 0"><i style="width:'+prog.pct+'%"></i></div>' +
+    '<p class="xp-text" style="margin-bottom:0">Level '+prog.level+' '+stageForLevel(prog.level).name+
+      (prog.need ? ' · '+prog.into+' / '+prog.need+' XP to Level '+(prog.level+1) : '')+'</p>';
   app.innerHTML =
   '<main class="wrap narrow">' +
     '<section class="result-card">' +
@@ -1863,6 +2209,7 @@ function renderResults(pct, newBest){
       '<p class="verdict">'+verdict+'</p>' +
       '<p class="result-meta">'+pct+'% · best streak '+s.bestStreak+'</p>' +
       (newBest ? '<div><span class="new-best">New best score for this workout</span></div>' : '') +
+      xpHtml +
       '<div class="breakdown">'+rows+'</div>' +
       '<div class="result-actions">' +
         '<button class="primary" id="again">Play again — new numbers</button>' +
@@ -1875,7 +2222,469 @@ function renderResults(pct, newBest){
   document.getElementById("home").addEventListener("click", renderHome);
 }
 
-renderHome();
+/* ---------------- player card (home) ---------------- */
+var profileEditor = null; /* null | "rename" | "add" */
+
+function playerCardHTML(){
+  var p = currentProfile(), prog = xpProgress(p.xp), l = prog.level;
+  var st = statsForLevel(l), stage = stageForLevel(l);
+  var effective = PALETTE_UNLOCK.some(function(u){ return u[0]===p.color && l>=u[1]; })
+    ? p.color : autoPalette(l);
+  var tabs = data.profiles.map(function(q){
+    return '<button class="ptab" data-profile="'+q.id+'" aria-pressed="'+(q.id===data.selected)+'">'+
+      esc(q.name)+' · Lv '+levelFromXP(q.xp)+'</button>';
+  }).join("");
+  var swatches = PALETTE_UNLOCK.filter(function(u){ return l >= u[1]; }).map(function(u){
+    return '<button class="swatch" data-color="'+u[0]+'" aria-pressed="'+(u[0]===effective)+
+      '" aria-label="'+PALETTES[u[0]].label+' colors" title="'+PALETTES[u[0]].label+
+      '" style="background:'+PALETTES[u[0]].body+'"></button>';
+  }).join("");
+  var editor = "";
+  if(profileEditor){
+    editor = '<form class="profile-editor" id="profile-form">' +
+      '<label for="profile-name">'+(profileEditor==="add" ? "New player" : "Name")+'</label>' +
+      '<input id="profile-name" maxlength="24" autocomplete="off" value="'+
+        (profileEditor==="rename" ? esc(p.name) : "")+'" placeholder="Player name">' +
+      '<button class="primary" type="submit" style="min-height:48px;padding:8px 24px">'+
+        (profileEditor==="add" ? "Add player" : "Save")+'</button>' +
+      '<button class="ghost" type="button" id="profile-cancel">Cancel</button></form>';
+  }
+  return '<div class="profile-tabs"><span class="who">Who is training?</span>'+tabs+
+      '<button class="ghost" id="rename">Rename</button>' +
+      '<button class="ghost" id="add-player">+ Player</button></div>' +
+    '<section class="player-card" aria-label="'+esc(p.name)+' and avatar">' +
+      '<div class="avatar-stage"><div class="avatar-bounce">'+
+        avatarSVG(l, p.color, 168, p.name+"'s "+stage.name)+'</div>' +
+        '<span class="lvl-badge">Level '+l+'</span></div>' +
+      '<div class="player-info">' +
+        '<h2>'+esc(p.name)+'</h2>' +
+        '<p class="stage-name">'+stage.name+
+          (stage.next ? ' <span style="color:var(--muted);font-size:14.5px;font-weight:700">· evolves into '+
+            stage.next.name+' at Level '+stage.next.level+'</span>' : '')+'</p>' +
+        '<div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+(prog.need||1)+
+          '" aria-valuenow="'+prog.into+'" aria-label="XP to next level"><i style="width:'+prog.pct+'%"></i></div>' +
+        '<p class="xp-text">'+(prog.need
+          ? prog.into+' / '+prog.need+' XP to Level '+(l+1)+' — correct answers earn XP'
+          : 'Top level. Legend status.')+'</p>' +
+        '<div class="stat-row">' +
+          '<span class="stat"><span class="k">HP</span>'+st.hp+'</span>' +
+          '<span class="stat"><span class="k">ATK</span>'+st.atk+'</span>' +
+          '<span class="stat"><span class="k">DEF</span>'+st.def+'</span>' +
+          '<span class="stat"><span class="k">FIGHTS</span>'+p.wins+'W – '+p.losses+'L</span>' +
+        '</div>' +
+        '<div class="swatches"><span class="k">Colors</span>'+swatches+
+          (p.color!=="auto" ? '<button class="ghost" id="color-auto">Auto</button>' : '')+'</div>' +
+      '</div>' +
+      '<div class="player-actions">' +
+        '<button class="fight-btn" id="go-fight">Avatar Fight</button>' +
+        '<button class="secondary" id="go-challenge">Challenge a friend</button>' +
+      '</div>' + editor +
+    '</section>';
+}
+
+function bindPlayerCard(){
+  app.querySelectorAll("[data-profile]").forEach(function(b){
+    b.addEventListener("click", function(){
+      data.selected = b.getAttribute("data-profile");
+      stats = currentProfile().stats;
+      profileEditor = null; resetArmed = false;
+      saveStats(); renderHome();
+    });
+  });
+  app.querySelectorAll("[data-color]").forEach(function(b){
+    b.addEventListener("click", function(){
+      currentProfile().color = b.getAttribute("data-color");
+      saveStats(); renderHome();
+    });
+  });
+  var auto = document.getElementById("color-auto");
+  if(auto) auto.addEventListener("click", function(){
+    currentProfile().color = "auto"; saveStats(); renderHome();
+  });
+  document.getElementById("rename").addEventListener("click", function(){
+    profileEditor = profileEditor==="rename" ? null : "rename"; renderHome();
+  });
+  document.getElementById("add-player").addEventListener("click", function(){
+    profileEditor = profileEditor==="add" ? null : "add"; renderHome();
+  });
+  var form = document.getElementById("profile-form");
+  if(form){
+    var input = document.getElementById("profile-name");
+    input.focus(); input.select();
+    document.getElementById("profile-cancel").addEventListener("click", function(){
+      profileEditor = null; renderHome();
+    });
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var name = input.value.trim().slice(0,24);
+      if(!name) return;
+      if(profileEditor === "add"){
+        var p = makeProfile("p"+Date.now(), name);
+        data.profiles.push(p); data.selected = p.id; stats = p.stats;
+      } else {
+        currentProfile().name = name;
+      }
+      profileEditor = null; saveStats(); renderHome();
+    });
+  }
+  document.getElementById("go-fight").addEventListener("click", renderFightSetup);
+  document.getElementById("go-challenge").addEventListener("click", function(){
+    renderChallengeLink(currentProfile());
+  });
+}
+
+/* ---------------- challenge links ---------------- */
+function linkRowHTML(url){
+  return '<div class="link-row"><input class="link-input" id="challenge-link" readonly value="'+esc(url)+
+    '" aria-label="Challenge link"><button class="primary" id="copy-link">Copy link</button></div>' +
+    '<p class="copied" id="copied" aria-live="polite"></p>';
+}
+function bindCopy(){
+  var btn = document.getElementById("copy-link"), input = document.getElementById("challenge-link");
+  if(!btn || !input) return;
+  btn.addEventListener("click", function(){
+    var done = function(){ document.getElementById("copied").textContent = "Copied — send it to your rival!"; };
+    var fallback = function(){
+      input.focus(); input.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ document.getElementById("copied").textContent = "Link selected — copy it and send it to your rival!"; }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(input.value).then(done, fallback);
+    else fallback();
+  });
+}
+function renderChallengeLink(p){
+  var l = levelFromXP(p.xp);
+  app.innerHTML = '<main class="wrap narrow">' +
+    '<div class="quiz-top"><button class="ghost" id="back">← Home</button></div>' +
+    '<section class="center-card">' +
+      '<div class="result-avatar"><div class="avatar-bounce">'+avatarSVG(l, p.color, 170, p.name+"'s avatar")+'</div></div>' +
+      '<h1>Challenge a friend</h1>' +
+      '<p>Send this link to your rival. It carries '+esc(p.name)+'\'s Level '+l+' '+
+        stageForLevel(l).name+' with it — they fight your avatar on their own device, '+
+        'answering questions to attack while your avatar hits back.</p>' +
+      linkRowHTML(challengeURL(p)) +
+    '</section></main>';
+  document.getElementById("back").addEventListener("click", renderHome);
+  bindCopy();
+  window.scrollTo(0,0);
+}
+
+var pendingChallenge = null;
+function renderChallengeIntro(){
+  var c = pendingChallenge, p = currentProfile(), l = levelFromXP(p.xp);
+  var tabs = data.profiles.map(function(q){
+    return '<button class="ptab" data-profile="'+q.id+'" aria-pressed="'+(q.id===data.selected)+'">'+
+      esc(q.name)+' · Lv '+levelFromXP(q.xp)+'</button>';
+  }).join("");
+  app.innerHTML = '<main class="wrap narrow">' +
+    '<section class="center-card">' +
+      '<p style="font-weight:800;color:var(--orange-dark);margin-bottom:2px">You have been challenged!</p>' +
+      '<h1>'+esc(c.name)+'\'s '+stageForLevel(c.level).name+'</h1>' +
+      '<div class="result-avatar"><div class="avatar-bounce">'+avatarSVG(c.level, c.color, 190, c.name+"'s avatar")+'</div></div>' +
+      '<p>Level '+c.level+' · HP '+statsForLevel(c.level).hp+' · ATK '+statsForLevel(c.level).atk+
+        ' · DEF '+statsForLevel(c.level).def+(c.wins ? ' · '+c.wins+' wins' : '')+'</p>' +
+      '<p>Answer formula questions to attack. Get one wrong and it hits you harder.</p>' +
+      '<div class="profile-tabs" style="justify-content:center;margin-top:16px"><span class="who">Fight as</span>'+tabs+'</div>' +
+      '<p>'+esc(p.name)+' · Level '+l+' '+stageForLevel(l).name+'</p>' +
+      '<div class="result-actions"><button class="fight-btn" id="start-challenge">Start the fight</button>' +
+      '<button class="secondary" id="back">Train first</button></div>' +
+    '</section></main>';
+  app.querySelectorAll("[data-profile]").forEach(function(b){
+    b.addEventListener("click", function(){
+      data.selected = b.getAttribute("data-profile");
+      stats = currentProfile().stats; saveStats(); renderChallengeIntro();
+    });
+  });
+  document.getElementById("start-challenge").addEventListener("click", function(){
+    startBattle("challenge", fighterFromProfile(currentProfile()), fighterFromChallenge(c));
+  });
+  document.getElementById("back").addEventListener("click", renderHome);
+  window.scrollTo(0,0);
+}
+
+/* ---------------- Avatar Fight ---------------- */
+var fightPick = {l:null, r:null};
+function renderFightSetup(){
+  if(fightPick.l === null || !data.profiles.some(function(p){ return p.id===fightPick.l; }))
+    fightPick.l = data.profiles.some(function(p){ return p.id==="rylee"; }) ? "rylee" : data.profiles[0].id;
+  if(fightPick.r === null || !data.profiles.some(function(p){ return p.id===fightPick.r; }))
+    fightPick.r = data.profiles.some(function(p){ return p.id==="william"; }) ? "william"
+      : (data.profiles[1] || data.profiles[0]).id;
+  function side(key, title){
+    var p = profileById(fightPick[key]), l = levelFromXP(p.xp), st = statsForLevel(l);
+    return '<section class="pick-card"><h3>'+title+'</h3>' +
+      '<div class="profile-tabs">' + data.profiles.map(function(q){
+        return '<button class="ptab" data-pick="'+key+':'+q.id+'" aria-pressed="'+(q.id===fightPick[key])+'">'+
+          esc(q.name)+'</button>';
+      }).join("") + '</div>' +
+      '<div class="result-avatar"><div class="avatar-bounce">'+avatarSVG(l, p.color, 150, p.name+"'s avatar")+'</div></div>' +
+      '<p class="stage-name" style="margin:4px 0">Level '+l+' '+stageForLevel(l).name+'</p>' +
+      '<p class="xp-text" style="margin:0">HP '+st.hp+' · ATK '+st.atk+' · DEF '+st.def+' · '+p.wins+'W – '+p.losses+'L</p>' +
+    '</section>';
+  }
+  var same = fightPick.l === fightPick.r;
+  app.innerHTML = '<main class="wrap narrow">' +
+    '<div class="quiz-top"><button class="ghost" id="back">← Home</button>' +
+    '<span class="where">Avatar Fight</span></div>' +
+    '<p style="color:var(--muted);font-weight:600;margin:0">Same device, take turns. '+
+      'Answer right to attack — fast answers and streaks hit harder. Answer wrong and your rival gets a free hit.</p>' +
+    '<div class="pick-grid">'+side("l","Player 1")+side("r","Player 2")+'</div>' +
+    (same ? '<p class="battle-sub">Pick two different players to fight.</p>' : '') +
+    '<div class="result-actions">' +
+      '<button class="fight-btn" id="start-duel"'+(same?" disabled":"")+'>Start the fight</button>' +
+      '<button class="secondary" id="go-challenge2">Challenge a friend instead</button>' +
+    '</div></main>';
+  document.getElementById("back").addEventListener("click", renderHome);
+  app.querySelectorAll("[data-pick]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-pick").split(":");
+      fightPick[parts[0]] = parts.slice(1).join(":");
+      renderFightSetup();
+    });
+  });
+  document.getElementById("go-challenge2").addEventListener("click", function(){
+    renderChallengeLink(currentProfile());
+  });
+  var start = document.getElementById("start-duel");
+  if(start && !same) start.addEventListener("click", function(){
+    startBattle("duel", fighterFromProfile(profileById(fightPick.l)),
+                        fighterFromProfile(profileById(fightPick.r)));
+  });
+  window.scrollTo(0,0);
+}
+
+function fighterFromProfile(p){
+  var l = levelFromXP(p.xp), st = statsForLevel(l);
+  return {profileId:p.id, name:p.name, level:l, color:p.color,
+          hp:st.hp, maxHp:st.hp, atk:st.atk, def:st.def, streak:0};
+}
+function fighterFromChallenge(c){
+  var st = statsForLevel(c.level);
+  return {profileId:null, name:c.name, level:c.level, color:c.color,
+          hp:st.hp, maxHp:st.hp, atk:st.atk, def:st.def, streak:0};
+}
+
+var battle = null;
+function startBattle(kind, left, right){
+  battle = {kind:kind, f:[left,right], turn:0, round:1, phase:"question",
+            hint:false, chosen:-1, event:"", sub:"", anim:["",""],
+            floaters:[null,null], winner:-1, recorded:false,
+            q:buildRound("mixed",1)[0], qStart:Date.now()};
+  renderBattle();
+  window.scrollTo(0,0);
+}
+function nextBattleQuestion(){
+  battle.q = buildRound("mixed",1)[0];
+  battle.qStart = Date.now();
+  battle.phase = "question"; battle.hint = false; battle.chosen = -1;
+  battle.anim = ["",""]; battle.floaters = [null,null];
+  renderBattle();
+  window.scrollTo(0,0);
+}
+
+function fighterHTML(i){
+  var b = battle, f = b.f[i];
+  var active = b.phase === "question" && (b.kind === "challenge" ? i === 0 : i === b.turn);
+  var pct = Math.max(0, Math.round(f.hp/f.maxHp*100));
+  var fl = b.floaters[i];
+  return '<section class="fighter'+(active?" active":"")+'" aria-label="'+esc(f.name)+'">' +
+    '<span class="turn-tag'+(active?"":" wait")+'">'+
+      (active ? "Your turn" : (b.kind==="challenge" && i===1 ? "Challenger" : "Waiting"))+'</span>' +
+    '<div class="fname">'+esc(f.name)+'</div>' +
+    '<p class="fstage">Level '+f.level+' '+stageForLevel(f.level).name+
+      (f.streak>=2 ? ' · streak '+f.streak : '')+'</p>' +
+    '<div class="favatar"><div class="'+(b.anim[i] || "avatar-bounce")+(i===1?" flip":"")+'">' +
+      avatarSVG(f.level, f.color, 158, f.name+"'s avatar")+'</div>' +
+      (fl ? '<span class="dmg'+(fl.crit?" crit":"")+'">'+fl.t+'</span>' : '') + '</div>' +
+    '<div class="hpbar'+(pct<=30?" low":"")+'" role="progressbar" aria-valuemin="0" aria-valuemax="'+f.maxHp+
+      '" aria-valuenow="'+Math.max(0,f.hp)+'" aria-label="'+esc(f.name)+' HP"><i style="width:'+pct+'%"></i></div>' +
+    '<p class="hp-text"><span class="k">HP</span> '+Math.max(0,f.hp)+' / '+f.maxHp+'</p>' +
+  '</section>';
+}
+
+function renderBattle(){
+  var b = battle, q = b.q, c = catById(q.cat);
+  var letters = ["A","B","C","D"];
+  var attacker = b.kind === "challenge" ? 0 : b.turn;
+  var body = "";
+  if(b.phase === "question"){
+    body = '<div class="qcat">'+esc(b.f[attacker].name)+' attacks · '+c.n+' · '+c.name+'</div>' +
+      '<p class="qtext">'+q.prompt+'</p>' +
+      '<div class="hint-row"><button class="hint-btn" id="hint" aria-expanded="'+b.hint+'">' +
+        (b.hint ? "Hide formula" : "Show formula")+'</button>' +
+        (b.hint ? '<div class="hint-box">'+q.formula+'</div>' : '') + '</div>' +
+      '<div class="options">' + q.options.map(function(o, idx){
+        return '<button class="opt" data-opt="'+idx+'" aria-label="Choice '+letters[idx]+': '+
+          o.t.replace(/<[^>]*>/g,"")+'"><span class="letter">'+letters[idx]+'</span><span>'+o.t+'</span></button>';
+      }).join("") + '</div>';
+  } else {
+    var chosen = q.options[b.chosen];
+    var correctText = q.options.filter(function(o){ return o.correct; })[0].t;
+    body = '<p class="battle-event" aria-live="polite">'+b.event+'</p>' +
+      '<p class="battle-sub">'+b.sub+'</p>' +
+      (chosen.correct
+        ? '<p class="battle-sub" style="margin-top:-6px">Answer: <strong>'+correctText+'</strong></p>'
+        : '<section class="feedback bad" style="margin-top:4px"><h3>The fix</h3>' +
+            (chosen.trap ? '<p class="trap">'+chosen.trap+'</p>' : '') +
+            '<ol>'+q.solution.map(function(l){ return '<li>'+l+'</li>'; }).join("")+'</ol></section>') +
+      '<div class="next-row"><button class="primary" id="battle-next">' +
+        (b.winner >= 0 ? "See who won" :
+          b.kind === "challenge" ? "Next question" :
+          esc(b.f[1-b.turn].name)+"'s turn") + '</button></div>';
+  }
+  app.innerHTML = '<main class="wrap narrow">' +
+    '<div class="quiz-top"><button class="ghost" id="quit">← Home</button>' +
+    '<span class="where">Avatar Fight</span>' +
+    '<span class="count">'+(b.kind==="challenge" ? "Round "+b.round : esc(b.f[0].name)+" vs "+esc(b.f[1].name))+'</span></div>' +
+    '<div class="arena">'+fighterHTML(0)+'<div class="vs" aria-hidden="true">VS</div>'+fighterHTML(1)+'</div>' +
+    '<section class="qcard">'+body+'</section></main>';
+
+  document.getElementById("quit").addEventListener("click", renderHome);
+  var hintBtn = document.getElementById("hint");
+  if(hintBtn) hintBtn.addEventListener("click", function(){ b.hint = !b.hint; renderBattle(); });
+  app.querySelectorAll("[data-opt]").forEach(function(btn){
+    btn.addEventListener("click", function(){ answerBattle(Number(btn.getAttribute("data-opt"))); });
+  });
+  var next = document.getElementById("battle-next");
+  if(next) next.addEventListener("click", function(){
+    if(b.winner >= 0){ renderVictory(); return; }
+    if(b.kind === "duel") b.turn = 1 - b.turn; else b.round++;
+    nextBattleQuestion();
+  });
+}
+
+function battleXP(f){
+  if(!f.profileId) return "";
+  var p = profileById(f.profileId), r = addXP(p, 8);
+  return " +8 XP" + (r.after > r.before ? " · Level "+r.after+" after the fight!" : "");
+}
+function settleBattle(){
+  var b = battle;
+  if(b.f[0].hp <= 0 && b.f[1].hp <= 0) b.winner = b.kind === "challenge" ? 0 : b.turn;
+  else if(b.f[1].hp <= 0) b.winner = 0;
+  else if(b.f[0].hp <= 0) b.winner = 1;
+  if(b.winner >= 0 && !b.recorded){
+    b.recorded = true;
+    b.f.forEach(function(f, i){
+      if(!f.profileId) return;
+      var p = profileById(f.profileId);
+      if(i === b.winner) p.wins++; else p.losses++;
+    });
+    saveStats();
+  }
+}
+function answerBattle(idx){
+  var b = battle;
+  if(b.phase !== "question") return;
+  var q = b.q, chosen = q.options[idx];
+  var seconds = (Date.now() - b.qStart) / 1000;
+  b.chosen = idx; b.phase = "result";
+  b.anim = ["",""]; b.floaters = [null,null];
+
+  /* Accuracy still counts for the local player who answered */
+  var answerer = b.f[b.kind === "challenge" ? 0 : b.turn];
+  if(answerer.profileId){
+    var st = profileById(answerer.profileId).stats.cats[q.cat];
+    st.answered++; if(chosen.correct) st.correct++;
+    saveStats();
+  }
+
+  if(b.kind === "duel"){
+    var a = b.turn, d = 1 - b.turn;
+    if(chosen.correct){
+      b.f[a].streak++;
+      var hit = attackDamage(b.f[a], b.f[d], seconds, b.f[a].streak);
+      b.f[d].hp -= hit.dmg;
+      b.anim[a] = a === 0 ? "lunge-r" : "lunge-l"; b.anim[d] = "shake";
+      b.floaters[d] = {t:"−"+hit.dmg+(hit.crit?" CRIT":""), crit:hit.crit};
+      b.event = esc(b.f[a].name) + (hit.crit ? " lands a critical hit!" : " attacks!");
+      b.sub = hit.dmg+" damage" + (hit.speed ? " · speed bonus" : "") +
+              (b.f[a].streak>=2 ? " · streak "+b.f[a].streak : "") + battleXP(b.f[a]);
+    } else {
+      b.f[a].streak = 0;
+      var counter = counterDamage(b.f[d], b.f[a]);
+      b.f[a].hp -= counter;
+      b.anim[d] = d === 0 ? "lunge-r" : "lunge-l"; b.anim[a] = "shake";
+      b.floaters[a] = {t:"−"+counter, crit:false};
+      b.event = esc(b.f[a].name)+" misses!";
+      b.sub = esc(b.f[d].name)+" counters for "+counter+" damage.";
+    }
+  } else {
+    if(chosen.correct){
+      b.f[0].streak++;
+      var h = attackDamage(b.f[0], b.f[1], seconds, b.f[0].streak);
+      b.f[1].hp -= h.dmg;
+      b.anim[0] = "lunge-r"; b.anim[1] = "shake";
+      b.floaters[1] = {t:"−"+h.dmg+(h.crit?" CRIT":""), crit:h.crit};
+      b.event = h.crit ? "Critical hit!" : "You attack!";
+      b.sub = h.dmg+" damage" + (h.speed ? " · speed bonus" : "") + battleXP(b.f[0]);
+      if(b.f[1].hp > 0){
+        var back = autoDamage(b.f[1], b.f[0], true);
+        b.f[0].hp -= back;
+        b.floaters[0] = {t:"−"+back, crit:false};
+        b.sub += " · "+esc(b.f[1].name)+" hits back for "+back+".";
+      }
+    } else {
+      b.f[0].streak = 0;
+      var hard = autoDamage(b.f[1], b.f[0], false);
+      b.f[0].hp -= hard;
+      b.anim[1] = "lunge-l"; b.anim[0] = "shake";
+      b.floaters[0] = {t:"−"+hard, crit:false};
+      b.event = "You miss!";
+      b.sub = esc(b.f[1].name)+" strikes for "+hard+" damage.";
+    }
+  }
+  settleBattle();
+  renderBattle();
+}
+
+function renderVictory(){
+  var b = battle, w = b.f[b.winner], loser = b.f[1-b.winner];
+  var challengeBack = "";
+  if(b.kind === "challenge" && b.f[0].profileId){
+    challengeBack = '<p style="margin-top:22px;font-weight:800;color:var(--ink)">Send a challenge back</p>' +
+      '<p>Your avatar, ready to fight on their device.</p>' +
+      linkRowHTML(challengeURL(profileById(b.f[0].profileId)));
+  }
+  app.innerHTML = '<main class="wrap narrow">' +
+    '<section class="center-card">' +
+      '<div class="result-avatar"><div class="avatar-bounce">'+
+        avatarSVG(w.level, w.color, 200, w.name+"'s avatar")+'</div></div>' +
+      '<h1>'+esc(w.name)+' wins!</h1>' +
+      '<p>Level '+w.level+' '+stageForLevel(w.level).name+' beat '+esc(loser.name)+
+        '\'s Level '+loser.level+' '+stageForLevel(loser.level).name+
+        ' with '+Math.max(0,w.hp)+' HP to spare.</p>' +
+      '<p>'+(b.kind==="challenge" && b.winner===1
+        ? "Train up, level up, and take the rematch."
+        : "More training, stronger avatar. Who is next?")+'</p>' +
+      '<div class="result-actions"><button class="fight-btn" id="rematch">Rematch</button>' +
+      '<button class="secondary" id="home">Back home</button></div>' +
+      challengeBack +
+    '</section></main>';
+  document.getElementById("home").addEventListener("click", renderHome);
+  document.getElementById("rematch").addEventListener("click", function(){
+    var left = b.f[0].profileId ? fighterFromProfile(profileById(b.f[0].profileId))
+      : fighterFromChallenge({name:b.f[0].name, level:b.f[0].level, color:b.f[0].color});
+    var right = b.f[1].profileId ? fighterFromProfile(profileById(b.f[1].profileId))
+      : fighterFromChallenge({name:b.f[1].name, level:b.f[1].level, color:b.f[1].color});
+    startBattle(b.kind, left, right);
+  });
+  bindCopy();
+  window.scrollTo(0,0);
+}
+
+
+/* A challenge link drops the visitor straight into the fight. */
+(function(){
+  var m = /(?:^#|&)challenge=([A-Za-z0-9_-]+)/.exec(window.location.hash || "");
+  if(m){
+    pendingChallenge = decodeChallenge(m[1]);
+    if(pendingChallenge){ renderChallengeIntro(); return; }
+  }
+  renderHome();
+})();
 </script>
 </body>
 </html>
