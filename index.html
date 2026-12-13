@@ -1741,18 +1741,17 @@ function loadData(){
       }
     }
   }catch(e){ /* storage unavailable or unreadable — start fresh */ }
-  var data = {selected:"rylee",
-              profiles:[makeProfile("rylee","Rylee"), makeProfile("william","William")]};
+  var data = {selected:null, profiles:[]}; /* first run: player picks name + avatar */
   /* Carry over scores from the pre-avatar version: they become
      Rylee's records, and past correct answers count as XP. */
   try{
     var old = localStorage.getItem(STORE_KEY);
     if(old){
       var st = cleanStats(JSON.parse(old));
-      data.profiles[0].stats = st;
+      if(data.profiles[0]) data.profiles[0].stats = st;
       var correct = 0;
       CATS.forEach(function(c){ correct += st.cats[c.id].correct; });
-      data.profiles[0].xp = correct * 10;
+      if(data.profiles[0]) data.profiles[0].xp = correct * 10;
     }
   }catch(e){}
   return data;
@@ -1760,7 +1759,7 @@ function loadData(){
 var data = loadData();
 function profileById(id){
   for(var i=0;i<data.profiles.length;i++) if(data.profiles[i].id===id) return data.profiles[i];
-  return data.profiles[0];
+  return data.profiles[0] || makeProfile("guest","Player");
 }
 function currentProfile(){ return profileById(data.selected); }
 var stats = currentProfile().stats; /* quiz code writes through this */
@@ -1819,8 +1818,7 @@ function autoPalette(l){
   return key;
 }
 function paletteFor(level, color){
-  var unlocked = PALETTE_UNLOCK.some(function(u){ return u[0]===color && level>=u[1]; });
-  return PALETTES[unlocked ? color : autoPalette(level)];
+  return PALETTES[color] ? PALETTES[color] : PALETTES[autoPalette(level)];
 }
 
 /* The heat spirit, drawn fresh at every level: it grows, heats up,
@@ -2228,13 +2226,12 @@ var profileEditor = null; /* null | "rename" | "add" */
 function playerCardHTML(){
   var p = currentProfile(), prog = xpProgress(p.xp), l = prog.level;
   var st = statsForLevel(l), stage = stageForLevel(l);
-  var effective = PALETTE_UNLOCK.some(function(u){ return u[0]===p.color && l>=u[1]; })
-    ? p.color : autoPalette(l);
+  var effective = PALETTES[p.color] ? p.color : autoPalette(l);
   var tabs = data.profiles.map(function(q){
     return '<button class="ptab" data-profile="'+q.id+'" aria-pressed="'+(q.id===data.selected)+'">'+
       esc(q.name)+' · Lv '+levelFromXP(q.xp)+'</button>';
   }).join("");
-  var swatches = PALETTE_UNLOCK.filter(function(u){ return l >= u[1]; }).map(function(u){
+  var swatches = PALETTE_UNLOCK.map(function(u){
     return '<button class="swatch" data-color="'+u[0]+'" aria-pressed="'+(u[0]===effective)+
       '" aria-label="'+PALETTES[u[0]].label+' colors" title="'+PALETTES[u[0]].label+
       '" style="background:'+PALETTES[u[0]].body+'"></button>';
@@ -2860,6 +2857,122 @@ function renderVictory(){
 
   renderHome();
   if(room) pull().then(function(){ renderHome(); });
+})();
+</script>
+<script>
+/* ===== Player setup: pick your name and avatar =====
+   Fresh installs start here instead of hardcoded players.
+   Existing profiles are untouched. */
+(function(){
+  var pickedColor = "frost";
+  function slug(name){
+    var s = name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    return s || "player";
+  }
+  function swatchRow(current){
+    return PALETTE_UNLOCK.map(function(u){
+      var key = u[0];
+      return '<button type="button" class="setup-swatch" data-pick="'+key+'" ' +
+        'aria-pressed="'+(key===current)+'" title="'+PALETTES[key].label+'" ' +
+        'style="width:44px;height:44px;border-radius:50%;cursor:pointer;background:'+PALETTES[key].body+
+        ';border:3px solid '+(key===current ? "var(--ink,#222)" : "transparent")+'"></button>';
+    }).join(" ");
+  }
+  function renderSetup(){
+    app.innerHTML =
+    '<main class="wrap"><section class="hero"><div>' +
+      '<h1>Create your <span class="warm">player</span></h1>' +
+      '<p>Pick a name and your heat spirit\'s colors. Correct answers earn XP, ' +
+      'XP evolves your avatar, and a stronger avatar wins Avatar Fights.</p></div>' +
+      '<div class="hero-art" aria-hidden="true">'+THERMO_SVG+'</div></section>' +
+    '<section style="text-align:center;padding:10px 0 30px">' +
+      '<div id="setup-preview">'+avatarSVG(1, pickedColor, 180, "Your avatar")+'</div>' +
+      '<p id="setup-stage" style="font-weight:700;margin:6px 0 14px">'+PALETTES[pickedColor].label+' Frost Blob</p>' +
+      '<div id="setup-swatches" style="margin-bottom:18px">'+swatchRow(pickedColor)+'</div>' +
+      '<div><input id="setup-name" maxlength="24" autocomplete="off" placeholder="Your name" ' +
+        'style="font:inherit;font-size:20px;text-align:center;padding:12px 18px;border-radius:999px;' +
+        'border:2px solid var(--line,#ccc);max-width:90%"></div>' +
+      '<p style="margin:18px 0"><button id="setup-create" class="primary" ' +
+        'style="font:inherit;font-size:18px;padding:12px 34px;border-radius:999px;cursor:pointer">Start training</button></p>' +
+      '<p style="opacity:.75">Joining a team room? Enter the code and your synced players will appear:</p>' +
+      '<div><input id="setup-room" placeholder="Room code" autocomplete="off" ' +
+        'style="font:inherit;text-align:center;padding:10px 16px;border-radius:999px;border:1px solid var(--line,#ccc);text-transform:uppercase"> ' +
+        '<button id="setup-join" style="font:inherit;padding:10px 22px;border-radius:999px;cursor:pointer">Join room</button></div>' +
+    '</section></main>';
+    var nameInput = document.getElementById("setup-name");
+    nameInput.focus();
+    document.querySelectorAll(".setup-swatch").forEach(function(b){
+      b.addEventListener("click", function(){
+        pickedColor = b.getAttribute("data-pick");
+        document.getElementById("setup-preview").innerHTML = avatarSVG(1, pickedColor, 180, "Your avatar");
+        document.getElementById("setup-stage").textContent = PALETTES[pickedColor].label + " Frost Blob";
+        document.getElementById("setup-swatches").innerHTML = swatchRow(pickedColor);
+        bindSwatches();
+      });
+    });
+    function bindSwatches(){
+      document.querySelectorAll(".setup-swatch").forEach(function(b){
+        b.addEventListener("click", function(){
+          pickedColor = b.getAttribute("data-pick");
+          renderSetup();
+          document.getElementById("setup-name").value = nameInput.value;
+        });
+      });
+    }
+    function create(){
+      var name = nameInput.value.trim().slice(0,24);
+      if(!name){ nameInput.focus(); nameInput.placeholder = "Type your name first"; return; }
+      var id = slug(name), base = id, n = 2;
+      while(data.profiles.some(function(p){ return p.id === id; })) id = base + "-" + (n++);
+      var p = makeProfile(id, name);
+      p.color = pickedColor;
+      data.profiles.push(p); data.selected = p.id; stats = p.stats;
+      saveStats(); renderHome();
+    }
+    document.getElementById("setup-create").addEventListener("click", create);
+    nameInput.addEventListener("keydown", function(ev){ if(ev.key === "Enter") create(); });
+    document.getElementById("setup-join").addEventListener("click", function(){
+      var code = (document.getElementById("setup-room").value || "").trim().toUpperCase();
+      if(!code) return;
+      window.location.search = "?room=" + encodeURIComponent(code);
+    });
+    window.scrollTo(0,0);
+  }
+
+  var prevHome = renderHome;
+  renderHome = function(){
+    if(!data.profiles.length){ renderSetup(); return; }
+    if(!data.profiles.some(function(p){ return p.id === data.selected; }))
+      data.selected = data.profiles[0].id;
+    prevHome();
+    /* Add-player form: let the new player pick avatar colors too. */
+    var form = document.getElementById("profile-form");
+    if(form && !document.getElementById("editor-swatches")){
+      var row = document.createElement("div");
+      row.id = "editor-swatches";
+      row.style.cssText = "display:flex;gap:8px;align-items:center;margin:8px 0";
+      row.innerHTML = "<span>Avatar:</span>" + swatchRow(pickedColor);
+      form.appendChild(row);
+      row.querySelectorAll(".setup-swatch").forEach(function(b){
+        b.addEventListener("click", function(ev){
+          ev.preventDefault();
+          pickedColor = b.getAttribute("data-pick");
+          row.innerHTML = "<span>Avatar:</span>" + swatchRow(pickedColor);
+          row.querySelectorAll(".setup-swatch").forEach(function(b2){
+            b2.addEventListener("click", function(ev2){
+              ev2.preventDefault(); pickedColor = b2.getAttribute("data-pick"); renderHome();
+            });
+          });
+        });
+      });
+      form.addEventListener("submit", function(){
+        /* runs after the app's own submit handler: apply chosen color
+           to the just-added/renamed profile */
+        setTimeout(function(){ currentProfile().color = pickedColor; saveStats(); }, 0);
+      });
+    }
+  };
+  renderHome();
 })();
 </script>
 </body>
