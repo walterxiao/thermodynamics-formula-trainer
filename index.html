@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -1670,7 +1669,9 @@ function buildRound(mode, count){
   if(mode === "mixed"){
     /* shuffled bags of categories 1–8, so a round spreads out
        and the States corner only appears when picked directly */
-    var pool = CATS.slice(0,8).map(function(c){ return c.id; });
+    var pool = [];
+    CATS.forEach(function(c){ if(c.id === "states") return;
+      pool.push(c.id); if(!c.concept) pool.push(c.id); });
     catIds = [];
     while(catIds.length < count) catIds = catIds.concat(shuffle(pool));
     catIds = catIds.slice(0, count);
@@ -1989,7 +1990,7 @@ function renderHome(){
       '</div></div></div>' +
     '<button class="mixed" data-cat="mixed">' +
       '<span><span class="big">Mixed Workout</span>' +
-      '<span class="sub" style="display:block">All eight everyday categories, shuffled — like a real test.</span></span>' +
+      '<span class="sub" style="display:block">Every area shuffled, formulas weighted double — like a real test.</span></span>' +
       '<span class="stats">'+recordText(stats.mixed)+'</span>' +
       '<span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
     '</button>' +
@@ -2682,6 +2683,326 @@ function renderVictory(){
     if(pendingChallenge){ renderChallengeIntro(); return; }
   }
   renderHome();
+})();
+</script>
+<script>
+/* ===== Concept categories: full test coverage, Areas 1-5 =====
+   Formula categories stay weighted double in Mixed rounds. */
+(function(){
+  function bankQ(cat, items){
+    return function(){
+      var it = pick(items);
+      var wrong = shuffle(it.wrong.slice());
+      return makeQ(cat, it.q, it.hint, it.a,
+        wrong.slice(0,3).map(function(w){ return {t:w[0], trap:w[1]}; }),
+        it.why);
+    };
+  }
+  function addCat(cat, gens){
+    cat.concept = true;
+    CATS.splice(CATS.length-1, 0, cat); /* keep States corner last */
+    GEN[cat.id] = gens;
+    data.profiles.forEach(function(p){
+      if(!p.stats.cats[cat.id]) p.stats.cats[cat.id] = blankStat();
+    });
+  }
+
+  /* ---------- Area 1 · Systems, scales, units ---------- */
+  var intensive = ["temperature","density","pressure","specific heat","melting point","color"];
+  var extensive = ["mass","volume","total internal energy","length","number of moles","total heat capacity"];
+  addCat({id:"area1", n:10, name:"Area 1 · Systems & scales", badge:"intensive vs extensive",
+    desc:"Systems, zeroth law, units, significant figures.", color:"#1479c9"}, [
+    function(){
+      var a = pick(intensive), w = shuffle(extensive.slice()).slice(0,3);
+      return makeQ("area1","Which of these is an <strong>intensive</strong> property?",
+        "Intensive = does not depend on how much stuff you have", a,
+        w.map(function(x){ return {t:x, trap:x+" grows when you add more material — that makes it extensive."}; }),
+        ["Intensive properties stay the same no matter the amount.","<strong>"+a+"</strong> does not change if you double the sample."]);
+    },
+    function(){
+      var a = pick(extensive), w = shuffle(intensive.slice()).slice(0,3);
+      return makeQ("area1","Which of these is an <strong>extensive</strong> property?",
+        "Extensive = depends on how much stuff you have", a,
+        w.map(function(x){ return {t:x, trap:x+" is the same for a drop or a bucket — intensive."}; }),
+        ["Extensive properties grow with the amount of material.","<strong>"+a+"</strong> doubles when the sample doubles."]);
+    },
+    bankQ("area1",[
+      {q:"A sealed, insulated thermos of soup exchanges <strong>neither matter nor energy</strong> with its surroundings. It is best described as…",
+       hint:"Open / closed / isolated", a:"an isolated system",
+       wrong:[["an open system","Open systems exchange both matter and energy — like an uncovered pot."],
+              ["a closed system","Closed systems exchange energy but not matter — like a sealed bottle in warm water."],
+              ["a surroundings","The surroundings are everything outside the system."]],
+       why:["No matter out, no energy out.","That is an <strong>isolated system</strong> (a perfect thermos is the classic example)."]},
+      {q:"A sealed plastic bottle of water sitting in sunlight warms up but no water escapes. It is…",
+       hint:"Open / closed / isolated", a:"a closed system",
+       wrong:[["an open system","No matter crosses the bottle wall, so it is not open."],
+              ["an isolated system","Energy (sunlight/heat) does cross, so it is not isolated."],
+              ["a state function","State functions describe the system; they are not a type of system."]],
+       why:["Energy crosses, matter does not.","That is a <strong>closed system</strong>."]},
+      {q:"An uncovered pot of boiling water loses steam and heat to the kitchen. It is…",
+       hint:"Open / closed / isolated", a:"an open system",
+       wrong:[["a closed system","Steam escaping means matter crosses — not closed."],
+              ["an isolated system","Both matter and energy cross — the opposite of isolated."],
+              ["in thermal equilibrium","Boiling water and kitchen air are at very different temperatures."]],
+       why:["Matter (steam) and energy (heat) both cross.","That is an <strong>open system</strong>."]},
+      {q:"Cup A and cup B are each in thermal equilibrium with a thermometer, so A and B are in equilibrium with each other. This is…",
+       hint:"Which law is about equilibrium?", a:"the zeroth law",
+       wrong:[["the first law","The first law is energy conservation: ΔU = Q − W."],
+              ["the second law","The second law is about entropy and heat flowing hot to cold."],
+              ["the third law","The third law is about absolute zero."]],
+       why:["If A = C and B = C in temperature, then A = B.","That is the <strong>zeroth law</strong> — the reason thermometers work."]},
+      {q:"What is <strong>absolute zero</strong> on the Celsius scale?",
+       hint:"0 K in Celsius", a:"−273.15 °C",
+       wrong:[["0 °C","0 °C is where water freezes, not absolute zero."],
+              ["−100 °C","Colder than that is possible — absolute zero is much lower."],
+              ["−459.67 °C","−459.67 is absolute zero in Fahrenheit, not Celsius."]],
+       why:["K = °C + 273.15, so 0 K means °C = −273.15.","Absolute zero is <strong>−273.15 °C</strong>."]},
+      {q:"Which unit is the SI unit of <strong>energy</strong>?",
+       hint:"SI units", a:"joule (J)",
+       wrong:[["calorie (cal)","Calories are common in food, but the SI unit is the joule."],
+              ["watt (W)","A watt is power — energy per second."],
+              ["kelvin (K)","Kelvin measures temperature."]],
+       why:["Energy in SI is measured in <strong>joules</strong>.","1 cal = 4.184 J."]},
+      {q:"How many significant figures are in <strong>0.00450</strong>?",
+       hint:"Leading zeros never count; trailing zeros after a decimal do", a:"3",
+       wrong:[["5","The leading zeros (0.00) are placeholders — they never count."],
+              ["2","The trailing zero after the decimal point does count: 4, 5, 0."],
+              ["6","Only digits from the first nonzero digit onward count here."]],
+       why:["Start counting at the first nonzero digit: 4, 5, and the trailing 0.","That is <strong>3</strong> significant figures."]},
+      {q:"A temperature change of <strong>10 °C</strong> is the same as a change of…",
+       hint:"Celsius and kelvin degrees are the same size", a:"10 K",
+       wrong:[["283.15 K","That converts a temperature, not a change. Changes need no +273.15."],
+              ["18 K","18 is the Fahrenheit change (10 × 9/5), not kelvin."],
+              ["50 K","That mixes up the Fahrenheit formula."]],
+       why:["ΔT is the same in °C and K — the degrees are equal in size.","A 10 °C change is a <strong>10 K</strong> change."]}
+    ])
+  ]);
+
+  /* ---------- Area 2 · Phases & diagrams ---------- */
+  addCat({id:"area2c", n:11, name:"Area 2 · Phases & diagrams", badge:"solid · liquid · gas",
+    desc:"Phase changes, diagrams, why ice floats.", color:"#087568"}, [
+    bankQ("area2c",[
+      {q:"Which phase change <strong>releases</strong> energy to the surroundings?",
+       hint:"Freezing and condensing give energy back", a:"freezing",
+       wrong:[["melting","Melting absorbs energy — you must add heat to melt ice."],
+              ["vaporization","Boiling absorbs a lot of energy."],
+              ["sublimation","Solid straight to gas absorbs energy."]],
+       why:["Going to a more ordered phase releases energy.","<strong>Freezing</strong> (and condensing) release energy; melting and boiling absorb it."]},
+      {q:"Why does <strong>ice float</strong> on water?",
+       hint:"Think about the structure of ice", a:"Ice has an open, spread-out crystal structure, so it is less dense than liquid water",
+       wrong:[["Ice is colder, and cold things float","Temperature is not what decides floating — density is."],
+              ["Air bubbles trapped in all ice make it float","Even bubble-free ice floats; it is the crystal structure."],
+              ["Water pushes ice up because ice is a solid","Solids like rocks sink. Ice is special because it is less dense."]],
+       why:["In ice, water molecules lock into an open lattice with empty space.","So ice is <strong>less dense</strong> than liquid water and floats."]},
+      {q:"On a phase diagram, the point where <strong>solid, liquid, and gas all coexist</strong> is the…",
+       hint:"Three phases at once", a:"triple point",
+       wrong:[["critical point","At the critical point, liquid and gas become indistinguishable."],
+              ["melting point","The melting point is one temperature at a given pressure, not where all three meet."],
+              ["boiling point","Boiling is liquid–gas only."]],
+       why:["Three phase boundaries meet at one point.","That is the <strong>triple point</strong>."]},
+      {q:"Beyond the <strong>critical point</strong> on a phase diagram…",
+       hint:"Liquid and gas merge", a:"liquid and gas become a single supercritical fluid",
+       wrong:[["all three phases coexist","That is the triple point."],
+              ["the substance must be a solid","High temperature and pressure favor fluid, not solid."],
+              ["temperature cannot increase further","Temperature can keep rising past the critical point."]],
+       why:["Past the critical temperature/pressure there is no liquid–gas boundary.","You get a <strong>supercritical fluid</strong>."]},
+      {q:"Dry ice turning straight into CO₂ gas, with no liquid, is called…",
+       hint:"Solid → gas", a:"sublimation",
+       wrong:[["deposition","Deposition is the reverse: gas straight to solid, like frost."],
+              ["condensation","Condensation is gas to liquid."],
+              ["vaporization","Vaporization is liquid to gas."]],
+       why:["Solid directly to gas skips the liquid phase.","That is <strong>sublimation</strong>."]},
+      {q:"Frost forming on a cold window directly from water vapor is…",
+       hint:"Gas → solid", a:"deposition",
+       wrong:[["sublimation","Sublimation is solid to gas — the reverse."],
+              ["freezing","Freezing is liquid to solid; frost skips the liquid."],
+              ["condensation","Condensation makes liquid droplets, not frost crystals."]],
+       why:["Gas directly to solid skips the liquid phase.","That is <strong>deposition</strong>."]},
+      {q:"While ice is melting at 0 °C, added heat goes into…",
+       hint:"Latent vs sensible heat", a:"breaking the crystal structure — the temperature stays at 0 °C",
+       wrong:[["raising the temperature above 0 °C","Temperature stays put during a phase change."],
+              ["making the molecules move faster and faster","Average kinetic energy (temperature) is constant while melting."],
+              ["heating the container only","The heat is absorbed by the ice as latent heat."]],
+       why:["During a phase change, energy breaks bonds instead of raising temperature.","That hidden energy is <strong>latent heat</strong>."]},
+      {q:"Heat that <strong>changes temperature</strong> without changing phase is called…",
+       hint:"Latent vs sensible", a:"sensible heat",
+       wrong:[["latent heat","Latent heat changes phase at constant temperature."],
+              ["specific heat","Specific heat is a property (J/g·°C), not the heat itself."],
+              ["internal energy","Internal energy is the total energy stored in the substance."]],
+       why:["You can sense it with a thermometer: temperature changes.","That is <strong>sensible heat</strong> — Q = mcΔT."]},
+      {q:"At higher altitude, water boils at a <strong>lower</strong> temperature because…",
+       hint:"Boiling happens when vapor pressure matches air pressure", a:"air pressure is lower, so vapor pressure matches it sooner",
+       wrong:[["the air is colder up high","Cold air does not set the boiling point — pressure does."],
+              ["gravity is weaker","Gravity barely changes; pressure is the key."],
+              ["water evaporates faster in thin air","Faster evaporation is a result, not the cause of the lower boiling point."]],
+       why:["Boiling starts when the liquid's vapor pressure equals the surrounding pressure.","Lower air pressure → <strong>lower boiling temperature</strong>."]}
+    ])
+  ]);
+
+  /* ---------- Area 3 · Heat transfer ---------- */
+  addCat({id:"area3c", n:12, name:"Area 3 · Heat transfer", badge:"conduction · convection · radiation",
+    desc:"How heat moves, conductivity, insulators.", color:"#c2521b"}, [
+    bankQ("area3c",[
+      {q:"A metal spoon in hot soup gets hot at the handle end. Heat traveled by…",
+       hint:"Through a solid, no bulk motion", a:"conduction",
+       wrong:[["convection","Convection needs fluid motion — the spoon is solid."],
+              ["radiation","Radiation is electromagnetic waves; the heat here moved through the metal."],
+              ["evaporation","Nothing is evaporating from the spoon handle."]],
+       why:["Energy passed particle to particle through the solid metal.","That is <strong>conduction</strong>."]},
+      {q:"Warm air rises above a heater and cool air sinks to replace it. This loop is…",
+       hint:"Moving fluid carries the heat", a:"convection",
+       wrong:[["conduction","Air is a poor conductor; the moving air itself carries the heat."],
+              ["radiation","Radiation travels as waves and needs no air movement."],
+              ["insulation","Insulation slows heat transfer; this describes heat moving."]],
+       why:["The fluid itself moves and carries energy with it.","That is <strong>convection</strong>."]},
+      {q:"You feel warmth from a campfire even though the air between you and the fire is cool. Heat reached you by…",
+       hint:"No contact, no moving fluid needed", a:"radiation",
+       wrong:[["conduction","There is no solid path from fire to you."],
+              ["convection","The hot air rises; the warmth you feel sideways is not carried by air."],
+              ["reflection","Reflection bounces light; the fire's energy arrives as infrared radiation."]],
+       why:["Infrared waves carry energy through empty space.","That is <strong>radiation</strong> — the only mode that works in a vacuum."]},
+      {q:"Which material is the <strong>best thermal conductor</strong>?",
+       hint:"Metals vs insulators", a:"copper",
+       wrong:[["wood","Wood is a decent insulator — that is why spoon handles are wooden."],
+              ["foam","Foam traps air and insulates well."],
+              ["still air","Still air is one of the best insulators."]],
+       why:["Metals conduct heat far better than wood, foam, or air.","<strong>Copper</strong> is an excellent conductor."]},
+      {q:"A vacuum flask (thermos) keeps drinks hot mainly because the vacuum gap…",
+       hint:"What can a vacuum stop?", a:"blocks conduction and convection; the shiny walls cut radiation",
+       wrong:[["stops radiation completely","Radiation crosses a vacuum — that is why the walls are mirrored."],
+              ["generates heat to replace losses","A flask adds no energy; it only slows losses."],
+              ["makes the drink's temperature drop to equilibrium faster","The opposite — it slows temperature change."]],
+       why:["No air means no conduction or convection across the gap.","Mirrored walls reflect <strong>radiation</strong> back."]},
+      {q:"On a sunny day, which shirt keeps you coolest?",
+       hint:"Absorbing vs reflecting radiation", a:"a white shirt — it reflects most sunlight",
+       wrong:[["a black shirt — it radiates heat away faster","Black also absorbs sunlight much faster; in sun it heats up more."],
+              ["color makes no difference","Surface color strongly affects radiation absorption."],
+              ["a shiny metal shirt","Metal conducts and would be miserable; white cloth is the practical answer."]],
+       why:["Dark surfaces absorb radiation; light surfaces reflect it.","A <strong>white shirt</strong> absorbs the least sunlight."]},
+      {q:"Double-pane windows insulate better than single-pane mainly because…",
+       hint:"What is trapped between the panes?", a:"the trapped air layer is a poor conductor",
+       wrong:[["glass itself is a great insulator","Glass conducts fairly well; the air gap does the work."],
+              ["two panes block all radiation","Some radiation still passes; the air gap is the main effect."],
+              ["the window is heavier","Weight does not insulate."]],
+       why:["Still air conducts heat very poorly.","The <strong>trapped air layer</strong> slows heat loss."]},
+      {q:"Heat always flows spontaneously from…",
+       hint:"Second law direction", a:"hotter objects to colder objects",
+       wrong:[["colder objects to hotter objects","That would need a refrigerator doing work."],
+              ["bigger objects to smaller objects","Size does not decide direction — temperature does."],
+              ["solids to liquids","Phase does not decide direction — temperature does."]],
+       why:["Net heat flow goes down the temperature gradient.","<strong>Hot to cold</strong>, until equilibrium."]}
+    ])
+  ]);
+
+  /* ---------- Area 4 · Processes & cycles ---------- */
+  addCat({id:"area4c", n:13, name:"Area 4 · Processes & cycles", badge:"isothermal · adiabatic · …",
+    desc:"Process names, cycles, second law.", color:"#4656a8"}, [
+    bankQ("area4c",[
+      {q:"A process at <strong>constant temperature</strong> is called…",
+       hint:"iso- = same", a:"isothermal",
+       wrong:[["adiabatic","Adiabatic means no heat flow (Q = 0)."],
+              ["isobaric","Isobaric means constant pressure."],
+              ["isochoric","Isochoric means constant volume."]],
+       why:["Iso = same, thermal = temperature.","Constant temperature is <strong>isothermal</strong>."]},
+      {q:"A process with <strong>no heat flow</strong> in or out (Q = 0) is called…",
+       hint:"Insulated or very fast", a:"adiabatic",
+       wrong:[["isothermal","Isothermal keeps temperature constant; heat usually flows."],
+              ["isobaric","Isobaric is constant pressure."],
+              ["isochoric","Isochoric is constant volume."]],
+       why:["Perfect insulation or a very fast change means Q = 0.","That is <strong>adiabatic</strong> — ΔU = −W."]},
+      {q:"A process at <strong>constant pressure</strong> is called…",
+       hint:"bar = pressure unit", a:"isobaric",
+       wrong:[["isothermal","Isothermal is constant temperature."],
+              ["adiabatic","Adiabatic is no heat flow."],
+              ["isochoric","Isochoric is constant volume."]],
+       why:["Iso = same, baric = pressure.","Constant pressure is <strong>isobaric</strong>."]},
+      {q:"A gas heated in a <strong>rigid sealed container</strong> undergoes which process?",
+       hint:"Volume cannot change", a:"isochoric — volume constant, so W = 0",
+       wrong:[["isobaric","Pressure rises in a rigid container; it is not constant."],
+              ["isothermal","Heating raises the temperature."],
+              ["adiabatic","Heat is flowing in, so Q is not zero."]],
+       why:["Rigid walls fix the volume.","<strong>Isochoric</strong>: no expansion, so no work (W = 0) and ΔU = Q."]},
+      {q:"After a gas completes a <strong>full cycle</strong> and returns to its starting state, ΔU is…",
+       hint:"Internal energy depends only on state", a:"zero",
+       wrong:[["positive","It returns to the same state, so U is back where it started."],
+              ["negative","Same state, same U — no net change either way."],
+              ["equal to the heat added","Heat and work can both be nonzero; they cancel: Q = W over a cycle."]],
+       why:["U is a state function; same state means same U.","Over a full cycle, <strong>ΔU = 0</strong> and Q = W."]},
+      {q:"The <strong>second law</strong> of thermodynamics says…",
+       hint:"Entropy direction", a:"the entropy of the universe never decreases",
+       wrong:[["energy is conserved","That is the first law."],
+              ["temperature cannot reach absolute zero","That is the third law."],
+              ["heat and work are the same thing","Heat and work are both energy transfers, but the second law is about entropy."]],
+       why:["Every real process increases total entropy or keeps it the same.","<strong>Entropy of the universe never decreases.</strong>"]},
+      {q:"A refrigerator moves heat from cold to hot. This does not break the second law because…",
+       hint:"What does the fridge plug provide?", a:"it uses work input from electricity",
+       wrong:[["cold is a substance that flows out","Cold is not a substance; heat is what moves."],
+              ["the second law only applies to engines","It applies to refrigerators too — work input is the key."],
+              ["the kitchen is colder than the fridge","The kitchen is warmer; that is the whole point of the fridge."]],
+       why:["Moving heat uphill requires work.","The <strong>electric work input</strong> pays the entropy bill."]},
+      {q:"In an <strong>adiabatic expansion</strong>, a gas does work and its temperature…",
+       hint:"Q = 0, so work comes from internal energy", a:"drops — the work is paid from internal energy",
+       wrong:[["rises — work adds energy to the gas","The gas does the work, so energy leaves the gas."],
+              ["stays the same","That would be isothermal; adiabatic expansion cools."],
+              ["drops to absolute zero","It cools, but nowhere near absolute zero."]],
+       why:["ΔU = Q − W with Q = 0 and W positive.","Internal energy falls, so <strong>temperature drops</strong>."]}
+    ])
+  ]);
+
+  /* ---------- Area 5 · History & people ---------- */
+  addCat({id:"area5", n:14, name:"Area 5 · History & people", badge:"Kelvin · Joule · Carnot …",
+    desc:"Who did what in thermodynamics history.", color:"#9a5b00"}, [
+    bankQ("area5",[
+      {q:"Who proposed the <strong>absolute temperature scale</strong> that bears his name?",
+       hint:"The K scale", a:"Lord Kelvin (William Thomson)",
+       wrong:[["James Joule","Joule measured the mechanical equivalent of heat."],
+              ["Sadi Carnot","Carnot analyzed ideal heat engines."],
+              ["Daniel Fahrenheit","Fahrenheit made an earlier scale, not the absolute one."]],
+       why:["The kelvin scale starts at absolute zero.","It is named for <strong>Lord Kelvin</strong>."]},
+      {q:"<strong>Joseph Black</strong> is known for introducing the ideas of…",
+       hint:"Heat that hides, and heat capacity", a:"latent heat and specific heat",
+       wrong:[["the ideal gas law","The gas laws came from Boyle, Charles, and others."],
+              ["entropy","Entropy was named by Clausius."],
+              ["the Carnot cycle","That was Sadi Carnot's work on engines."]],
+       why:["Black noticed melting ice absorbs heat without warming.","He introduced <strong>latent heat</strong> and <strong>specific heat</strong>."]},
+      {q:"<strong>James Joule</strong> showed that…",
+       hint:"Paddle wheel in water", a:"mechanical work and heat are both forms of energy (mechanical equivalent of heat)",
+       wrong:[["heat is a fluid called caloric","Joule's experiments helped kill the caloric theory."],
+              ["entropy always increases","That statement belongs to Clausius and the second law."],
+              ["gases expand when heated","That is Charles's law territory."]],
+       why:["Joule's paddle-wheel experiment turned work into a measurable temperature rise.","Work and heat are <strong>both energy</strong> — 1 cal = 4.184 J."]},
+      {q:"<strong>Sadi Carnot</strong> is famous for…",
+       hint:"Ideal engines", a:"the ideal heat-engine cycle and maximum efficiency",
+       wrong:[["the absolute temperature scale","That is Kelvin."],
+              ["statistical mechanics","That is Boltzmann and Maxwell."],
+              ["the triple point of water","A phase-diagram idea, not Carnot's engine work."]],
+       why:["Carnot asked how efficient an engine could possibly be.","His answer: η = 1 − T<sub>cold</sub>/T<sub>hot</sub>."]},
+      {q:"Who coined the word <strong>entropy</strong> and stated the second law with it?",
+       hint:"German physicist, 1865", a:"Rudolf Clausius",
+       wrong:[["Ludwig Boltzmann","Boltzmann gave entropy its statistical meaning, S = k log W."],
+              ["Max Planck","Planck worked on blackbody radiation and quanta."],
+              ["Joseph Black","Black worked a century earlier on latent heat."]],
+       why:["Clausius named entropy and said the universe's entropy tends to a maximum.","That is <strong>Rudolf Clausius</strong>."]},
+      {q:"<strong>Ludwig Boltzmann</strong> connected entropy to…",
+       hint:"S = k log W", a:"the number of microscopic arrangements (probability)",
+       wrong:[["the temperature of a blackbody","Blackbody radiation is Planck and Stefan–Boltzmann territory."],
+              ["engine efficiency","Efficiency limits are Carnot's."],
+              ["the caloric fluid","Caloric theory was already dead by Boltzmann's time."]],
+       why:["More arrangements = more entropy: S = k log W.","Boltzmann made entropy <strong>statistical</strong>."]},
+      {q:"<strong>James Clerk Maxwell</strong> contributed to thermodynamics through…",
+       hint:"Speeds of gas molecules", a:"the kinetic theory of gases — distribution of molecular speeds",
+       wrong:[["the steam engine","Engines were Watt and Carnot territory."],
+              ["the kelvin scale","That is Lord Kelvin."],
+              ["latent heat","That is Joseph Black."]],
+       why:["Maxwell worked out how gas molecule speeds are distributed.","That is the <strong>kinetic theory of gases</strong>."]},
+      {q:"<strong>Max Planck</strong> solved the blackbody radiation problem by proposing…",
+       hint:"Energy comes in packets", a:"energy is emitted in discrete packets (quanta)",
+       wrong:[["heat is a fluid","Caloric theory again — long dead by 1900."],
+              ["entropy can decrease","The second law says total entropy never decreases."],
+              ["absolute zero can be reached","The third law says it cannot be reached in finite steps."]],
+       why:["Planck's quantum idea fixed the blackbody spectrum.","Energy comes in <strong>quanta</strong>, E = hf."]}
+    ])
+  ]);
 })();
 </script>
 <script>
